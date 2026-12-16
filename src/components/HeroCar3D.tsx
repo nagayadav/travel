@@ -7,88 +7,12 @@ import {
   Environment,
   Lightformer,
   OrbitControls,
+  useGLTF,
 } from "@react-three/drei";
 import { useReducedMotion } from "framer-motion";
 import * as THREE from "three";
 
-function createBodyGeometry() {
-  // Sleek executive sedan silhouette (Length: -2.32 rear to +2.35 front)
-  const shape = new THREE.Shape();
-  shape.moveTo(-2.18, 0.24);
-  shape.lineTo(-2.3, 0.34);
-  shape.quadraticCurveTo(-2.34, 0.62, -2.23, 0.85);
-  // Subtle trunk deck
-  shape.quadraticCurveTo(-2.02, 0.94, -1.52, 0.95);
-  // Beltline
-  shape.lineTo(0.84, 0.93);
-  // Long low luxury hood
-  shape.quadraticCurveTo(1.52, 0.89, 2.15, 0.69);
-  shape.quadraticCurveTo(2.38, 0.58, 2.36, 0.32);
-  shape.lineTo(2.2, 0.22);
-  // Wheel arch clearances
-  shape.lineTo(1.85, 0.22);
-  shape.absarc(1.42, 0.355, 0.425, 0, Math.PI, false);
-  shape.lineTo(0.96, 0.2);
-  shape.lineTo(-0.98, 0.2);
-  shape.absarc(-1.42, 0.355, 0.425, 0, Math.PI, false);
-  shape.lineTo(-2.18, 0.24);
-
-  const geom = new THREE.ExtrudeGeometry(shape, {
-    depth: 1.56,
-    bevelEnabled: true,
-    bevelThickness: 0.16,
-    bevelSize: 0.09,
-    bevelSegments: 10,
-    curveSegments: 28,
-  });
-  geom.translate(0, 0, -0.78);
-  geom.computeVertexNormals();
-  return geom;
-}
-
-function createCabinGeometry() {
-  // Fastback executive greenhouse
-  const shape = new THREE.Shape();
-  shape.moveTo(-1.44, 0.9);
-  shape.quadraticCurveTo(-0.94, 1.35, -0.32, 1.43);
-  shape.quadraticCurveTo(0.12, 1.45, 0.46, 1.37);
-  shape.quadraticCurveTo(0.92, 1.12, 1.16, 0.88);
-  shape.lineTo(-1.44, 0.9);
-
-  const geom = new THREE.ExtrudeGeometry(shape, {
-    depth: 1.24,
-    bevelEnabled: true,
-    bevelThickness: 0.13,
-    bevelSize: 0.07,
-    bevelSegments: 8,
-    curveSegments: 28,
-  });
-  geom.translate(0, 0, -0.62);
-  geom.computeVertexNormals();
-  return geom;
-}
-
-function createRoofCapGeometry() {
-  const shape = new THREE.Shape();
-  shape.moveTo(-1.05, 1.28);
-  shape.quadraticCurveTo(-0.42, 1.45, 0.06, 1.46);
-  shape.quadraticCurveTo(0.38, 1.44, 0.62, 1.3);
-  shape.lineTo(0.55, 1.27);
-  shape.quadraticCurveTo(0.06, 1.41, -0.98, 1.25);
-  shape.closePath();
-
-  const geom = new THREE.ExtrudeGeometry(shape, {
-    depth: 1.18,
-    bevelEnabled: true,
-    bevelThickness: 0.07,
-    bevelSize: 0.03,
-    bevelSegments: 6,
-    curveSegments: 22,
-  });
-  geom.translate(0, 0, -0.59);
-  geom.computeVertexNormals();
-  return geom;
-}
+const MODEL_PATH = "/models/CarConcept.glb";
 
 function createPlatformGlowTexture() {
   const size = 512;
@@ -100,14 +24,14 @@ function createPlatformGlowTexture() {
     const grad = ctx.createRadialGradient(
       size / 2,
       size / 2,
-      size * 0.18,
+      size * 0.16,
       size / 2,
       size / 2,
-      size * 0.49
+      size * 0.44
     );
     grad.addColorStop(0, "rgba(251, 191, 36, 0.55)");
-    grad.addColorStop(0.58, "rgba(251, 191, 36, 0.28)");
-    grad.addColorStop(0.8, "rgba(251, 191, 36, 0.08)");
+    grad.addColorStop(0.55, "rgba(251, 191, 36, 0.25)");
+    grad.addColorStop(0.82, "rgba(251, 191, 36, 0.05)");
     grad.addColorStop(1, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, size, size);
@@ -117,276 +41,99 @@ function createPlatformGlowTexture() {
   return tex;
 }
 
-function WheelAssembly({
-  position,
-  side,
-}: {
-  position: [number, number, number];
-  side: "left" | "right";
-}) {
-  const zSign = side === "right" ? 1 : -1;
-  const spokes = useMemo(() => Array.from({ length: 10 }, (_, i) => i), []);
+function RealCarModel() {
+  const { scene } = useGLTF(MODEL_PATH);
 
-  return (
-    <group position={position}>
-      {/* Tire */}
-      <mesh rotation={[Math.PI / 2, 0, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[0.355, 0.355, 0.24, 36]} />
-        <meshStandardMaterial color="#16181d" roughness={0.78} metalness={0.14} />
-      </mesh>
+  const preparedScene = useMemo(() => {
+    const clone = scene.clone(true);
 
-      {/* Tire Shoulder */}
-      <mesh position={[0, 0, zSign * 0.11]}>
-        <torusGeometry args={[0.29, 0.068, 16, 36]} />
-        <meshStandardMaterial color="#1a1d24" roughness={0.75} metalness={0.12} />
-      </mesh>
+    clone.traverse((obj) => {
+      if (!(obj instanceof THREE.Mesh)) return;
+      obj.castShadow = true;
+      obj.receiveShadow = true;
 
-      {/* Brake Rotor & Caliper */}
-      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, zSign * 0.04]}>
-        <cylinderGeometry args={[0.21, 0.21, 0.03, 24]} />
-        <meshStandardMaterial color="#94a3b8" metalness={0.85} roughness={0.28} />
-      </mesh>
-      <mesh position={[-0.1, 0.06, zSign * 0.06]}>
-        <boxGeometry args={[0.08, 0.11, 0.045]} />
-        <meshStandardMaterial color="#fbbf24" metalness={0.65} roughness={0.3} />
-      </mesh>
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      const nextMats = mats.map((mat) => {
+        if (!mat) return mat;
+        const m = mat.clone();
+        const name = (m.name || "").toLowerCase();
 
-      {/* Gunmetal Alloy Rim */}
-      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, zSign * 0.08]}>
-        <cylinderGeometry args={[0.245, 0.245, 0.08, 32]} />
-        <meshStandardMaterial color="#272e3b" metalness={0.9} roughness={0.2} />
-      </mesh>
+        if (m instanceof THREE.MeshPhysicalMaterial || m instanceof THREE.MeshStandardMaterial) {
+          if (name.includes("paint 1")) {
+            // Deep metallic blue luxury paint
+            m.color.set("#163e84");
+            m.metalness = 0.88;
+            m.roughness = 0.16;
+            m.envMapIntensity = 2.2;
+            if (m instanceof THREE.MeshPhysicalMaterial) {
+              m.clearcoat = 1.0;
+              m.clearcoatRoughness = 0.05;
+            }
+          } else if (name.includes("paint 2")) {
+            m.color.set("#0b1830");
+            m.metalness = 0.85;
+            m.roughness = 0.22;
+            m.envMapIntensity = 1.8;
+          } else if (name.includes("interior 3")) {
+            // Sleek dark slate interior trim
+            m.color.set("#1e293b");
+            m.roughness = 0.65;
+          } else if (name.includes("brake")) {
+            // Golden brake calipers
+            m.color.set("#eab308");
+            m.metalness = 0.7;
+            m.roughness = 0.28;
+          } else if (name.includes("headlight")) {
+            m.emissive.set("#e0f2fe");
+            m.emissiveIntensity = 3.5;
+          } else if (name.includes("brakelight")) {
+            m.emissive.set("#ef4444");
+            m.emissiveIntensity = 2.6;
+          } else if (name.includes("license")) {
+            // Clean dark plate without sample logo texture
+            m.map = null;
+            m.color.set("#0a0f1a");
+            m.metalness = 0.5;
+            m.roughness = 0.35;
+          } else if (name.includes("glass")) {
+            m.envMapIntensity = 2.2;
+          } else if (name.includes("rim")) {
+            m.envMapIntensity = 2.0;
+          }
+          m.needsUpdate = true;
+        }
+        return m;
+      });
 
-      {/* Outer Alloy Lip */}
-      <mesh position={[0, 0, zSign * 0.122]}>
-        <torusGeometry args={[0.245, 0.012, 12, 36]} />
-        <meshStandardMaterial color="#e2e8f0" metalness={0.95} roughness={0.12} />
-      </mesh>
+      obj.material = Array.isArray(obj.material) ? nextMats : nextMats[0];
+    });
 
-      {/* 10 Spokes */}
-      {spokes.map((idx) => (
-        <mesh
-          key={idx}
-          position={[0, 0, zSign * 0.118]}
-          rotation={[0, 0, (idx * Math.PI) / 5]}
-        >
-          <boxGeometry args={[0.022, 0.45, 0.02]} />
-          <meshStandardMaterial color="#cbd5e1" metalness={0.92} roughness={0.15} />
-        </mesh>
-      ))}
+    // Normalize scale & snap car bottom cleanly onto y = 0.00
+    const box = new THREE.Box3().setFromObject(clone);
+    const size = new THREE.Vector3();
+    const center = new THREE.Vector3();
+    box.getSize(size);
+    box.getCenter(center);
 
-      {/* Center Cap */}
-      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, zSign * 0.128]}>
-        <cylinderGeometry args={[0.052, 0.052, 0.02, 20]} />
-        <meshStandardMaterial color="#0f172a" metalness={0.85} roughness={0.2} />
-      </mesh>
-    </group>
-  );
-}
+    const maxHorizontal = Math.max(size.x, size.z, 1);
+    const targetLength = 4.3;
+    const scaleFactor = targetLength / maxHorizontal;
 
-function LuxurySedanModel() {
-  const bodyGeom = useMemo(() => createBodyGeometry(), []);
-  const cabinGeom = useMemo(() => createCabinGeometry(), []);
-  const roofCapGeom = useMemo(() => createRoofCapGeometry(), []);
+    clone.scale.setScalar(scaleFactor);
+    clone.updateMatrixWorld(true);
 
-  useEffect(() => {
-    return () => {
-      bodyGeom.dispose();
-      cabinGeom.dispose();
-      roofCapGeom.dispose();
-    };
-  }, [bodyGeom, cabinGeom, roofCapGeom]);
+    const scaledBox = new THREE.Box3().setFromObject(clone);
+    const scaledCenter = new THREE.Vector3();
+    scaledBox.getCenter(scaledCenter);
 
-  // Brighter rich metallic blue so car shines against dark surroundings
-  const paintProps = {
-    color: "#1b448a",
-    metalness: 0.85,
-    roughness: 0.16,
-    clearcoat: 1.0,
-    clearcoatRoughness: 0.05,
-    envMapIntensity: 1.9,
-  };
+    clone.position.x -= scaledCenter.x;
+    clone.position.z -= scaledCenter.z;
+    clone.position.y -= scaledBox.min.y;
 
-  const glassProps = {
-    color: "#0e1a2d",
-    metalness: 0.35,
-    roughness: 0.04,
-    clearcoat: 1.0,
-    clearcoatRoughness: 0.03,
-    envMapIntensity: 2.1,
-  };
+    return clone;
+  }, [scene]);
 
-  const chromeProps = {
-    color: "#f1f5f9",
-    metalness: 0.96,
-    roughness: 0.1,
-  };
-
-  return (
-    <group position={[0, 0, 0]}>
-      {/* Main Metallic Blue Body */}
-      <mesh geometry={bodyGeom} castShadow receiveShadow>
-        <meshPhysicalMaterial {...paintProps} />
-      </mesh>
-
-      {/* Wheel Well Dark Inner Liners */}
-      {[-1.42, 1.42].map((wx) =>
-        [-0.79, 0.79].map((wz) => (
-          <mesh
-            key={`well-${wx}-${wz}`}
-            position={[wx, 0.355, wz]}
-            rotation={[Math.PI / 2, 0, 0]}
-          >
-            <cylinderGeometry args={[0.415, 0.415, 0.28, 24]} />
-            <meshStandardMaterial color="#050608" roughness={0.95} />
-          </mesh>
-        ))
-      )}
-
-      {/* Tinted Greenhouse Cabin */}
-      <mesh geometry={cabinGeom} castShadow>
-        <meshPhysicalMaterial {...glassProps} />
-      </mesh>
-
-      {/* Metallic Blue Roof Cap */}
-      <mesh geometry={roofCapGeom} castShadow>
-        <meshPhysicalMaterial {...paintProps} />
-      </mesh>
-
-      {/* Side Chrome Trim, Pillars, Mirrors & Handles */}
-      {[-0.75, 0.75].map((zSide) => (
-        <group key={`trim-${zSide}`}>
-          {/* Lower Chrome Window Sill */}
-          <mesh position={[-0.16, 0.93, zSide]}>
-            <boxGeometry args={[2.38, 0.025, 0.022]} />
-            <meshStandardMaterial {...chromeProps} />
-          </mesh>
-          {/* Upper Chrome Window Arch */}
-          <mesh position={[-0.22, 1.32, zSide * 0.92]}>
-            <boxGeometry args={[1.4, 0.022, 0.02]} />
-            <meshStandardMaterial {...chromeProps} />
-          </mesh>
-          {/* Slim B-Pillar */}
-          <mesh position={[-0.12, 1.14, zSide * 0.97]}>
-            <boxGeometry args={[0.085, 0.42, 0.028]} />
-            <meshStandardMaterial color="#0b0f17" roughness={0.28} metalness={0.65} />
-          </mesh>
-          {/* Wing Mirror */}
-          <mesh position={[0.76, 0.98, zSide * 1.22]}>
-            <boxGeometry args={[0.17, 0.085, 0.14]} />
-            <meshPhysicalMaterial {...paintProps} />
-          </mesh>
-          {/* Chrome Door Handles */}
-          <mesh position={[0.25, 0.78, zSide * 1.18]}>
-            <boxGeometry args={[0.15, 0.028, 0.028]} />
-            <meshStandardMaterial {...chromeProps} />
-          </mesh>
-          <mesh position={[-0.56, 0.79, zSide * 1.18]}>
-            <boxGeometry args={[0.15, 0.028, 0.028]} />
-            <meshStandardMaterial {...chromeProps} />
-          </mesh>
-          {/* Lower Side Rocker Chrome Trim */}
-          <mesh position={[0, 0.24, zSide * 1.16]}>
-            <boxGeometry args={[1.78, 0.032, 0.028]} />
-            <meshStandardMaterial {...chromeProps} />
-          </mesh>
-        </group>
-      ))}
-
-      {/* Front Luxury Grille & Lower Bumper */}
-      <group position={[2.41, 0.49, 0]}>
-        <mesh>
-          <boxGeometry args={[0.05, 0.34, 0.9]} />
-          <meshStandardMaterial {...chromeProps} />
-        </mesh>
-        <mesh position={[0.015, 0, 0]}>
-          <boxGeometry args={[0.04, 0.29, 0.83]} />
-          <meshStandardMaterial color="#090d14" metalness={0.7} roughness={0.3} />
-        </mesh>
-        {[-0.08, 0, 0.08].map((sy) => (
-          <mesh key={`slat-${sy}`} position={[0.03, sy, 0]}>
-            <boxGeometry args={[0.025, 0.02, 0.8]} />
-            <meshStandardMaterial {...chromeProps} />
-          </mesh>
-        ))}
-        <mesh position={[-0.04, -0.22, 0]}>
-          <boxGeometry args={[0.14, 0.06, 1.5]} />
-          <meshStandardMaterial color="#0b0e14" metalness={0.55} roughness={0.35} />
-        </mesh>
-      </group>
-
-      {/* Glowing Twin-LED Headlights */}
-      {[-0.62, 0.62].map((hz) => (
-        <group key={`headlight-${hz}`} position={[2.32, 0.62, hz]}>
-          <mesh rotation={[0, hz > 0 ? -0.22 : 0.22, 0]}>
-            <boxGeometry args={[0.14, 0.11, 0.34]} />
-            <meshStandardMaterial color="#0b111c" roughness={0.2} metalness={0.8} />
-          </mesh>
-          <mesh position={[0.05, -0.02, 0]} rotation={[0, hz > 0 ? -0.22 : 0.22, 0]}>
-            <boxGeometry args={[0.05, 0.024, 0.3]} />
-            <meshStandardMaterial
-              color="#ffffff"
-              emissive="#f0f9ff"
-              emissiveIntensity={3.4}
-            />
-          </mesh>
-          <mesh position={[0.05, 0.02, hz > 0 ? -0.06 : 0.06]}>
-            <boxGeometry args={[0.05, 0.045, 0.08]} />
-            <meshStandardMaterial
-              color="#ffffff"
-              emissive="#bae6fd"
-              emissiveIntensity={3.6}
-            />
-          </mesh>
-          <mesh position={[0.04, 0.02, hz > 0 ? 0.06 : -0.06]}>
-            <boxGeometry args={[0.05, 0.045, 0.08]} />
-            <meshStandardMaterial
-              color="#ffffff"
-              emissive="#bae6fd"
-              emissiveIntensity={3.2}
-            />
-          </mesh>
-        </group>
-      ))}
-
-      {/* Rear Wrap-Around Red LED Taillights (flush, no protruding blocks) */}
-      {[-0.58, 0.58].map((tz) => (
-        <mesh key={`taillight-${tz}`} position={[-2.35, 0.72, tz]}>
-          <boxGeometry args={[0.08, 0.095, 0.4]} />
-          <meshStandardMaterial
-            color="#dc2626"
-            emissive="#ef4444"
-            emissiveIntensity={2.5}
-            roughness={0.2}
-          />
-        </mesh>
-      ))}
-
-      {/* Flush Rear Diffuser & Recessed Chrome Exhaust Trims */}
-      <mesh position={[-2.31, 0.27, 0]}>
-        <boxGeometry args={[0.08, 0.07, 1.38]} />
-        <meshStandardMaterial color="#0b0e14" metalness={0.5} roughness={0.4} />
-      </mesh>
-      {[-0.48, 0.48].map((ez) => (
-        <mesh key={`exhaust-${ez}`} position={[-2.33, 0.27, ez]}>
-          <boxGeometry args={[0.06, 0.045, 0.18]} />
-          <meshStandardMaterial {...chromeProps} />
-        </mesh>
-      ))}
-
-      {/* Rear Trunk Chrome Strip */}
-      <mesh position={[-2.38, 0.76, 0]}>
-        <boxGeometry args={[0.03, 0.024, 0.88]} />
-        <meshStandardMaterial {...chromeProps} />
-      </mesh>
-
-      {/* 4 High-Detail Wheels Flush at y = 0.00 */}
-      <WheelAssembly position={[1.42, 0.355, 0.83]} side="right" />
-      <WheelAssembly position={[1.42, 0.355, -0.83]} side="left" />
-      <WheelAssembly position={[-1.42, 0.355, 0.83]} side="right" />
-      <WheelAssembly position={[-1.42, 0.355, -0.83]} side="left" />
-    </group>
-  );
+  return <primitive object={preparedScene} />;
 }
 
 function TurntablePlatform() {
@@ -400,34 +147,34 @@ function TurntablePlatform() {
 
   return (
     <group position={[0, 0, 0]}>
-      {/* Bright Golden-Yellow Top Disc (Top at y = 0.00) */}
+      {/* Bright Golden-Yellow Top Disc (Top surface at y = 0.00) */}
       <mesh position={[0, -0.045, 0]} receiveShadow>
-        <cylinderGeometry args={[2.76, 2.86, 0.09, 80]} />
+        <cylinderGeometry args={[2.76, 2.86, 0.09, 96]} />
         <meshStandardMaterial
           color="#eab308"
           emissive="#ca8a04"
-          emissiveIntensity={0.48}
+          emissiveIntensity={0.5}
           metalness={0.62}
-          roughness={0.24}
-          envMapIntensity={1.5}
+          roughness={0.22}
+          envMapIntensity={1.6}
         />
       </mesh>
 
-      {/* Luminous Inner Golden Ring */}
+      {/* Luminous Golden Rim Surface */}
       <mesh position={[0, 0.002, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <ringGeometry args={[2.46, 2.74, 80]} />
+        <ringGeometry args={[2.46, 2.74, 96]} />
         <meshStandardMaterial
           color="#fde047"
           emissive="#fbbf24"
           emissiveIntensity={0.95}
           metalness={0.45}
-          roughness={0.2}
+          roughness={0.18}
         />
       </mesh>
 
-      {/* Intense Glowing Outer Neon Rim */}
+      {/* Glowing Golden-Yellow Outer Neon Ring */}
       <mesh position={[0, 0.008, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[2.76, 0.038, 20, 100]} />
+        <torusGeometry args={[2.76, 0.04, 24, 120]} />
         <meshStandardMaterial
           color="#fef9c3"
           emissive="#fde047"
@@ -436,13 +183,13 @@ function TurntablePlatform() {
         />
       </mesh>
 
-      {/* Soft Radial Floor Halo (stays well inside canvas so zero box edges) */}
+      {/* Compact Radial Glow Pool (zero canvas edge clipping) */}
       <mesh position={[0, -0.088, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[7.4, 7.4]} />
+        <planeGeometry args={[6.4, 6.4]} />
         <meshBasicMaterial
           map={glowTexture}
           transparent
-          opacity={0.78}
+          opacity={0.75}
           depthWrite={false}
         />
       </mesh>
@@ -456,15 +203,13 @@ function ResponsiveCamera() {
   useEffect(() => {
     const aspect = size.width / Math.max(1, size.height);
     if (aspect < 0.95) {
-      // Mobile portrait: pull far enough back so full circular platform is 100% visible
-      camera.position.set(6.4, 3.05, 7.2);
+      camera.position.set(6.6, 3.25, 7.4);
     } else if (aspect < 1.55) {
-      camera.position.set(5.3, 2.55, 6.0);
+      camera.position.set(5.35, 2.65, 6.0);
     } else {
-      // Wide desktop: full circular platform completely visible top-to-bottom and left-to-right
-      camera.position.set(4.85, 2.38, 5.45);
+      camera.position.set(4.9, 2.45, 5.5);
     }
-    camera.lookAt(0, 0.1, 0);
+    camera.lookAt(0, -0.02, 0);
     camera.updateProjectionMatrix();
   }, [camera, size.width, size.height]);
 
@@ -483,22 +228,22 @@ function CarShowroomScene({
 
   useFrame((_, delta) => {
     if (!carStageRef.current || isDragging || prefersReducedMotion) return;
-    // Complete exactly 1 full 360° rotation every 12 seconds
+    // Continuous clockwise 360-degree rotation around vertical axis: 1 full turn every 12 seconds
     const radiansPerSecond = (Math.PI * 2) / 12;
-    carStageRef.current.rotation.y += radiansPerSecond * Math.min(delta, 0.1);
+    carStageRef.current.rotation.y -= radiansPerSecond * Math.min(delta, 0.1);
   });
 
   return (
     <>
       <ResponsiveCamera />
 
-      {/* Dark surroundings, bright spotlight focused onto car + yellow platform */}
-      <ambientLight intensity={0.4} color="#fffbeb" />
+      {/* Dark surroundings, bright spotlight onto car & yellow round platform */}
+      <ambientLight intensity={0.45} color="#fffbeb" />
       <spotLight
         position={[0, 8.5, 4.5]}
         angle={0.44}
         penumbra={0.85}
-        intensity={155}
+        intensity={165}
         color="#ffffff"
         castShadow
         shadow-mapSize={[1024, 1024]}
@@ -507,14 +252,14 @@ function CarShowroomScene({
         position={[-5.5, 5.5, -4]}
         angle={0.48}
         penumbra={0.9}
-        intensity={90}
+        intensity={95}
         color="#fde047"
       />
-      <directionalLight position={[4.5, 3.5, 5.5]} intensity={1.8} color="#e0f2fe" />
-      <directionalLight position={[-4.5, 3.0, 4.5]} intensity={1.5} color="#fef3c7" />
-      <pointLight position={[0, 0.8, 0]} intensity={14} distance={6.5} color="#fde047" />
+      <directionalLight position={[4.5, 3.5, 5.5]} intensity={1.9} color="#e0f2fe" />
+      <directionalLight position={[-4.5, 3.0, 4.5]} intensity={1.6} color="#fef3c7" />
+      <pointLight position={[0, 0.9, 0]} intensity={15} distance={6.5} color="#fde047" />
 
-      {/* Bright Automotive Studio Reflections on the Car */}
+      {/* Studio Softbox Reflections */}
       <Environment resolution={256}>
         <Lightformer
           form="rect"
@@ -542,7 +287,7 @@ function CarShowroomScene({
         />
         <Lightformer
           form="ring"
-          intensity={2.4}
+          intensity={2.5}
           color="#facc15"
           position={[0, -1.2, 0]}
           rotation={[-Math.PI / 2, 0, 0]}
@@ -550,16 +295,16 @@ function CarShowroomScene({
         />
       </Environment>
 
-      {/* Grounded Car + Full Circular Golden Platform */}
-      <group position={[0, -0.42, 0]}>
+      {/* Grounded Real 3D Car + Full Circular Golden Platform */}
+      <group position={[0, -0.18, 0]}>
         <TurntablePlatform />
-        <group ref={carStageRef} rotation={[0, -0.58, 0]}>
-          <LuxurySedanModel />
+        <group ref={carStageRef} rotation={[0, -0.55, 0]}>
+          <RealCarModel />
         </group>
 
         <ContactShadows
           position={[0, 0.005, 0]}
-          opacity={0.78}
+          opacity={0.8}
           scale={6.4}
           blur={1.7}
           far={1.6}
@@ -568,14 +313,14 @@ function CarShowroomScene({
         />
       </group>
 
-      {/* Locked Polar Angle Horizontal 360° Drag Orbit */}
+      {/* Horizontal 360° Drag Orbit (Mouse + Mobile Touch) */}
       <OrbitControls
         enableZoom={false}
         enablePan={false}
         enableDamping
         dampingFactor={0.07}
         rotateSpeed={0.85}
-        target={[0, 0.1, 0]}
+        target={[0, -0.02, 0]}
         minPolarAngle={Math.PI / 2.65}
         maxPolarAngle={Math.PI / 2.65}
         onStart={() => onDragChange(true)}
@@ -585,26 +330,28 @@ function CarShowroomScene({
   );
 }
 
+useGLTF.preload(MODEL_PATH);
+
 export function HeroCar3D() {
   const [isDragging, setIsDragging] = useState(false);
 
   return (
     <div
-      className={`relative w-full h-[330px] sm:h-[420px] lg:h-[470px] select-none ${
+      className={`relative w-full h-[300px] sm:h-[370px] lg:h-[420px] select-none ${
         isDragging ? "cursor-grabbing" : "cursor-grab"
       }`}
     >
       <Suspense
         fallback={
           <div className="flex h-full w-full items-center justify-center">
-            <div className="h-44 w-72 rounded-full border border-amber-400/30 bg-amber-500/5 blur-sm animate-pulse" />
+            <div className="h-44 w-72 rounded-full border border-amber-400/35 bg-amber-500/10 blur-md animate-pulse" />
           </div>
         }
       >
         <Canvas
           shadows
           dpr={[1, 2]}
-          camera={{ position: [4.85, 2.38, 5.45], fov: 34, near: 0.1, far: 60 }}
+          camera={{ position: [4.9, 2.45, 5.5], fov: 34, near: 0.1, far: 60 }}
           gl={{
             antialias: true,
             alpha: true,
