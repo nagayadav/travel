@@ -9,7 +9,7 @@ const HeroCar3D = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-[300px] sm:h-[370px] lg:h-[420px] w-full items-center justify-center">
+      <div className="flex h-[300px] sm:h-[450px] md:h-[490px] lg:h-[540px] xl:h-[580px] w-full items-center justify-center">
         <div className="h-44 w-72 rounded-full border border-amber-400/35 bg-amber-500/10 blur-md animate-pulse" />
       </div>
     ),
@@ -70,7 +70,7 @@ export function HeroSection() {
       {/* Centered Hero Stack */}
       <div className="relative z-10 w-full flex flex-col items-center text-center">
         {/* Stacked Two-Line Tagline Above the Car */}
-        <h1 className="px-4 font-sans font-extrabold tracking-tight text-center leading-[1.08] text-3xl sm:text-5xl lg:text-[3.4rem] select-none -mb-5 sm:-mb-8 relative z-20">
+        <h1 className="px-4 font-sans font-extrabold tracking-tight text-center leading-[1.08] text-3xl sm:text-5xl lg:text-[3.4rem] select-none -mb-5 sm:-mb-10 lg:-mb-12 relative z-20">
           <span className="block text-white">Your Ride,</span>
           <span className="block text-[#FBBF24] drop-shadow-[0_0_18px_rgba(251,191,36,0.42)]">
             Anytime-Anywhere
@@ -83,13 +83,13 @@ export function HeroSection() {
         </div>
 
         {/* CTA Directly Below the Car & Platform */}
-        <div className="px-4 -mt-2 sm:-mt-4 relative z-20">
+        <div className="px-4 mt-1 sm:mt-2 relative z-20">
           <Link
             href="#book-ride"
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-[#FBBF24] px-6 py-2.5 text-sm font-bold text-black shadow-[0_6px_24px_rgba(251,191,36,0.38)] hover:bg-[#FDE047] hover:scale-[1.03] hover:shadow-[0_8px_30px_rgba(251,191,36,0.55)] active:scale-[0.99] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="inline-flex items-center justify-center gap-2.5 rounded-full bg-[#FBBF24] px-8 py-3.5 sm:px-10 sm:py-4 text-base sm:text-lg font-extrabold text-black shadow-[0_6px_28px_rgba(251,191,36,0.42)] hover:bg-[#FDE047] hover:scale-[1.03] hover:shadow-[0_8px_34px_rgba(251,191,36,0.6)] active:scale-[0.99] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             Book a Ride
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            <ArrowRight className="h-5 w-5" aria-hidden="true" />
           </Link>
         </div>
       </div>

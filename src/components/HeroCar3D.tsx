@@ -149,7 +149,7 @@ function TurntablePlatform() {
     <group position={[0, 0, 0]}>
       {/* Bright Golden-Yellow Top Disc (Top surface at y = 0.00) */}
       <mesh position={[0, -0.045, 0]} receiveShadow>
-        <cylinderGeometry args={[2.76, 2.86, 0.09, 96]} />
+        <cylinderGeometry args={[2.46, 2.54, 0.09, 96]} />
         <meshStandardMaterial
           color="#eab308"
           emissive="#ca8a04"
@@ -162,7 +162,7 @@ function TurntablePlatform() {
 
       {/* Luminous Golden Rim Surface */}
       <mesh position={[0, 0.002, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <ringGeometry args={[2.46, 2.74, 96]} />
+        <ringGeometry args={[2.18, 2.44, 96]} />
         <meshStandardMaterial
           color="#fde047"
           emissive="#fbbf24"
@@ -174,7 +174,7 @@ function TurntablePlatform() {
 
       {/* Glowing Golden-Yellow Outer Neon Ring */}
       <mesh position={[0, 0.008, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[2.76, 0.04, 24, 120]} />
+        <torusGeometry args={[2.46, 0.038, 24, 120]} />
         <meshStandardMaterial
           color="#fef9c3"
           emissive="#fde047"
@@ -185,7 +185,7 @@ function TurntablePlatform() {
 
       {/* Compact Radial Glow Pool (zero canvas edge clipping) */}
       <mesh position={[0, -0.088, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[6.4, 6.4]} />
+        <planeGeometry args={[5.5, 5.5]} />
         <meshBasicMaterial
           map={glowTexture}
           transparent
@@ -202,14 +202,21 @@ function ResponsiveCamera() {
 
   useEffect(() => {
     const aspect = size.width / Math.max(1, size.height);
-    if (aspect < 0.95) {
-      camera.position.set(6.6, 3.25, 7.4);
-    } else if (aspect < 1.55) {
-      camera.position.set(5.35, 2.65, 6.0);
+    if (size.width < 640) {
+      // Mobile: keep exact existing framing unchanged
+      if (aspect < 0.95) {
+        camera.position.set(6.6, 3.25, 7.4);
+      } else {
+        camera.position.set(5.35, 2.65, 6.0);
+      }
+    } else if (size.width < 1024) {
+      // Tablet / small laptop: larger car & full unclipped circular platform
+      camera.position.set(4.35, 2.2, 4.9);
     } else {
-      camera.position.set(4.9, 2.45, 5.5);
+      // Desktop: larger, bold car & full unclipped circular platform
+      camera.position.set(4.15, 2.1, 4.65);
     }
-    camera.lookAt(0, -0.02, 0);
+    camera.lookAt(0, -0.08, 0);
     camera.updateProjectionMatrix();
   }, [camera, size.width, size.height]);
 
@@ -296,7 +303,7 @@ function CarShowroomScene({
       </Environment>
 
       {/* Grounded Real 3D Car + Full Circular Golden Platform */}
-      <group position={[0, -0.18, 0]}>
+      <group position={[0, -0.1, 0]}>
         <TurntablePlatform />
         <group ref={carStageRef} rotation={[0, -0.55, 0]}>
           <RealCarModel />
@@ -320,7 +327,7 @@ function CarShowroomScene({
         enableDamping
         dampingFactor={0.07}
         rotateSpeed={0.85}
-        target={[0, -0.02, 0]}
+        target={[0, -0.08, 0]}
         minPolarAngle={Math.PI / 2.65}
         maxPolarAngle={Math.PI / 2.65}
         onStart={() => onDragChange(true)}
@@ -337,9 +344,8 @@ export function HeroCar3D() {
 
   return (
     <div
-      className={`relative w-full h-[300px] sm:h-[370px] lg:h-[420px] select-none ${
-        isDragging ? "cursor-grabbing" : "cursor-grab"
-      }`}
+      className={`relative w-full h-[300px] sm:h-[450px] md:h-[490px] lg:h-[540px] xl:h-[580px] select-none ${isDragging ? "cursor-grabbing" : "cursor-grab"
+        }`}
     >
       <Suspense
         fallback={
@@ -351,7 +357,7 @@ export function HeroCar3D() {
         <Canvas
           shadows
           dpr={[1, 2]}
-          camera={{ position: [4.9, 2.45, 5.5], fov: 34, near: 0.1, far: 60 }}
+          camera={{ position: [4.15, 2.1, 4.65], fov: 36, near: 0.1, far: 60 }}
           gl={{
             antialias: true,
             alpha: true,
