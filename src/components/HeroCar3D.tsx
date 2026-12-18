@@ -9,10 +9,10 @@ import {
   OrbitControls,
   useGLTF,
 } from "@react-three/drei";
-import { useReducedMotion } from "framer-motion";
 import * as THREE from "three";
 
 const MODEL_PATH = "/models/CarConcept.glb";
+const DRACO_PATH = "/draco/";
 
 function createPlatformGlowTexture() {
   const size = 512;
@@ -42,70 +42,78 @@ function createPlatformGlowTexture() {
 }
 
 function RealCarModel() {
-  const { scene } = useGLTF(MODEL_PATH);
+  const { scene } = useGLTF(MODEL_PATH, DRACO_PATH);
 
   const preparedScene = useMemo(() => {
     const clone = scene.clone(true);
+    const matCache = new Map<string, THREE.Material>();
+
+    const getPreparedMaterial = (mat: THREE.Material) => {
+      const cached = matCache.get(mat.uuid);
+      if (cached) return cached;
+
+      const m = mat.clone();
+      const name = (m.name || "").toLowerCase();
+
+      if (m instanceof THREE.MeshPhysicalMaterial || m instanceof THREE.MeshStandardMaterial) {
+        if (name.includes("paint 1")) {
+          // Deep metallic blue luxury paint
+          m.color.set("#163e84");
+          m.metalness = 0.88;
+          m.roughness = 0.16;
+          m.envMapIntensity = 2.2;
+          if (m instanceof THREE.MeshPhysicalMaterial) {
+            m.clearcoat = 1.0;
+            m.clearcoatRoughness = 0.05;
+          }
+        } else if (name.includes("paint 2")) {
+          m.color.set("#0b1830");
+          m.metalness = 0.85;
+          m.roughness = 0.22;
+          m.envMapIntensity = 1.8;
+        } else if (name.includes("interior 3")) {
+          // Sleek dark slate interior trim
+          m.color.set("#1e293b");
+          m.roughness = 0.65;
+        } else if (name.includes("brake")) {
+          // Golden brake calipers
+          m.color.set("#eab308");
+          m.metalness = 0.7;
+          m.roughness = 0.28;
+        } else if (name.includes("headlight")) {
+          m.emissive.set("#e0f2fe");
+          m.emissiveIntensity = 3.5;
+        } else if (name.includes("brakelight")) {
+          m.emissive.set("#ef4444");
+          m.emissiveIntensity = 2.6;
+        } else if (name.includes("license")) {
+          // Clean dark plate without sample logo texture
+          m.map = null;
+          m.color.set("#0a0f1a");
+          m.metalness = 0.5;
+          m.roughness = 0.35;
+        } else if (name.includes("glass")) {
+          m.envMapIntensity = 2.2;
+        } else if (name.includes("rim")) {
+          m.envMapIntensity = 2.0;
+        }
+        m.needsUpdate = true;
+      }
+
+      matCache.set(mat.uuid, m);
+      return m;
+    };
 
     clone.traverse((obj) => {
       if (!(obj instanceof THREE.Mesh)) return;
       obj.castShadow = true;
       obj.receiveShadow = true;
 
-      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-      const nextMats = mats.map((mat) => {
-        if (!mat) return mat;
-        const m = mat.clone();
-        const name = (m.name || "").toLowerCase();
-
-        if (m instanceof THREE.MeshPhysicalMaterial || m instanceof THREE.MeshStandardMaterial) {
-          if (name.includes("paint 1")) {
-            // Deep metallic blue luxury paint
-            m.color.set("#163e84");
-            m.metalness = 0.88;
-            m.roughness = 0.16;
-            m.envMapIntensity = 2.2;
-            if (m instanceof THREE.MeshPhysicalMaterial) {
-              m.clearcoat = 1.0;
-              m.clearcoatRoughness = 0.05;
-            }
-          } else if (name.includes("paint 2")) {
-            m.color.set("#0b1830");
-            m.metalness = 0.85;
-            m.roughness = 0.22;
-            m.envMapIntensity = 1.8;
-          } else if (name.includes("interior 3")) {
-            // Sleek dark slate interior trim
-            m.color.set("#1e293b");
-            m.roughness = 0.65;
-          } else if (name.includes("brake")) {
-            // Golden brake calipers
-            m.color.set("#eab308");
-            m.metalness = 0.7;
-            m.roughness = 0.28;
-          } else if (name.includes("headlight")) {
-            m.emissive.set("#e0f2fe");
-            m.emissiveIntensity = 3.5;
-          } else if (name.includes("brakelight")) {
-            m.emissive.set("#ef4444");
-            m.emissiveIntensity = 2.6;
-          } else if (name.includes("license")) {
-            // Clean dark plate without sample logo texture
-            m.map = null;
-            m.color.set("#0a0f1a");
-            m.metalness = 0.5;
-            m.roughness = 0.35;
-          } else if (name.includes("glass")) {
-            m.envMapIntensity = 2.2;
-          } else if (name.includes("rim")) {
-            m.envMapIntensity = 2.0;
-          }
-          m.needsUpdate = true;
-        }
-        return m;
-      });
-
-      obj.material = Array.isArray(obj.material) ? nextMats : nextMats[0];
+      if (Array.isArray(obj.material)) {
+        obj.material = obj.material.map((mat) => (mat ? getPreparedMaterial(mat) : mat));
+      } else if (obj.material) {
+        obj.material = getPreparedMaterial(obj.material);
+      }
     });
 
     // Normalize scale & snap car bottom cleanly onto y = 0.00
@@ -231,10 +239,9 @@ function CarShowroomScene({
   onDragChange: (dragging: boolean) => void;
 }) {
   const carStageRef = useRef<THREE.Group>(null);
-  const prefersReducedMotion = useReducedMotion();
 
   useFrame((_, delta) => {
-    if (!carStageRef.current || isDragging || prefersReducedMotion) return;
+    if (!carStageRef.current || isDragging) return;
     // Continuous clockwise 360-degree rotation around vertical axis: 1 full turn every 12 seconds
     const radiansPerSecond = (Math.PI * 2) / 12;
     carStageRef.current.rotation.y -= radiansPerSecond * Math.min(delta, 0.1);
@@ -253,7 +260,7 @@ function CarShowroomScene({
         intensity={165}
         color="#ffffff"
         castShadow
-        shadow-mapSize={[1024, 1024]}
+        shadow-mapSize={[512, 512]}
       />
       <spotLight
         position={[-5.5, 5.5, -4]}
@@ -267,7 +274,7 @@ function CarShowroomScene({
       <pointLight position={[0, 0.9, 0]} intensity={15} distance={6.5} color="#fde047" />
 
       {/* Studio Softbox Reflections */}
-      <Environment resolution={256}>
+      <Environment resolution={128}>
         <Lightformer
           form="rect"
           intensity={3.6}
@@ -307,17 +314,17 @@ function CarShowroomScene({
         <TurntablePlatform />
         <group ref={carStageRef} rotation={[0, -0.55, 0]}>
           <RealCarModel />
+          <ContactShadows
+            frames={1}
+            position={[0, 0.005, 0]}
+            opacity={0.8}
+            scale={6.4}
+            blur={1.7}
+            far={1.6}
+            resolution={256}
+            color="#000000"
+          />
         </group>
-
-        <ContactShadows
-          position={[0, 0.005, 0]}
-          opacity={0.8}
-          scale={6.4}
-          blur={1.7}
-          far={1.6}
-          resolution={512}
-          color="#000000"
-        />
       </group>
 
       {/* Horizontal 360° Drag Orbit (Mouse + Mobile Touch) */}
@@ -337,10 +344,23 @@ function CarShowroomScene({
   );
 }
 
-useGLTF.preload(MODEL_PATH);
+useGLTF.preload(MODEL_PATH, DRACO_PATH);
 
 export function HeroCar3D() {
   const [isDragging, setIsDragging] = useState(false);
+
+  useEffect(() => {
+    if (!isDragging) return;
+    const stopDrag = () => setIsDragging(false);
+    window.addEventListener("pointerup", stopDrag);
+    window.addEventListener("pointercancel", stopDrag);
+    window.addEventListener("blur", stopDrag);
+    return () => {
+      window.removeEventListener("pointerup", stopDrag);
+      window.removeEventListener("pointercancel", stopDrag);
+      window.removeEventListener("blur", stopDrag);
+    };
+  }, [isDragging]);
 
   return (
     <div
@@ -356,11 +376,12 @@ export function HeroCar3D() {
       >
         <Canvas
           shadows
-          dpr={[1, 2]}
+          dpr={[1, 1.5]}
           camera={{ position: [4.15, 2.1, 4.65], fov: 36, near: 0.1, far: 60 }}
           gl={{
             antialias: true,
             alpha: true,
+            powerPreference: "high-performance",
             toneMapping: THREE.ACESFilmicToneMapping,
             toneMappingExposure: 1.25,
           }}

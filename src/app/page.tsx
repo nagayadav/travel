@@ -10,6 +10,12 @@ import { ContactCtaSection } from "@/components/ContactCtaSection";
 export default function HomePage() {
   return (
     <>
+      <link
+        rel="preload"
+        href="/models/CarConcept.glb"
+        as="fetch"
+        crossOrigin="anonymous"
+      />
       <HeroSection />
       <BookingEnquiryCard />
       <FleetSection />
