@@ -31,6 +31,7 @@ export interface ServiceItem {
   title: string;
   summary: string;
   tripType: "One Way" | "Round Trip" | "Local" | "Airport";
+  image: string;
   iconName:
     | "MapPin"
     | "Compass"
@@ -180,6 +181,7 @@ export const SERVICES: ServiceItem[] = [
     summary:
       "Point-to-point city pickups, errands, and flexible local travel with courteous drivers.",
     tripType: "Local",
+    image: "/images/services/local-trips.jpg",
     iconName: "MapPin",
   },
   {
@@ -188,6 +190,7 @@ export const SERVICES: ServiceItem[] = [
     summary:
       "One-way and round-trip intercity rides planned around your schedule and rest stops.",
     tripType: "Round Trip",
+    image: "/images/services/outstation-trips.jpg",
     iconName: "Compass",
   },
   {
@@ -196,30 +199,34 @@ export const SERVICES: ServiceItem[] = [
     summary:
       "Punctual terminal pickups and drop-offs with adequate luggage room for stress-free flights.",
     tripType: "Airport",
+    image: "/images/services/airport-transfers.jpg",
     iconName: "Plane",
   },
   {
     id: "family-tours",
     title: "Family Tours",
     summary:
-      "Spacious MPVs and SUVs tailored for multi-generation holiday comfort and safe highway cruising.",
+      "Spacious, safe and comfortable travel for your family vacations and getaways.",
     tripType: "Round Trip",
+    image: "/images/services/family-tours.jpg",
     iconName: "Users",
   },
   {
     id: "pilgrimage-trips",
     title: "Pilgrimage Trips",
     summary:
-      "Thoughtfully paced temple circuits and group itineraries in clean, well-maintained vehicles.",
+      "Peaceful and hassle-free trips to divine destinations with reliable travel support.",
     tripType: "Round Trip",
+    image: "/images/services/pilgrimage-trips.jpg",
     iconName: "Landmark",
   },
   {
     id: "corporate-travel",
     title: "Corporate Travel",
     summary:
-      "Executive sedans and premium MPVs for client hospitality, meetings, and team offsites.",
+      "Reliable and professional travel for office teams, client visits and business events.",
     tripType: "One Way",
+    image: "/images/services/corporate-travel.jpg",
     iconName: "Briefcase",
   },
 ];
