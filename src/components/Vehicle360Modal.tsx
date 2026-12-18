@@ -116,7 +116,7 @@ export function Vehicle360Modal({
               onPointerUp={handlePointerUp}
               onPointerCancel={handlePointerUp}
               style={{ perspective: "1100px" }}
-              className={`relative rounded-2xl border border-slate-200 bg-white overflow-hidden select-none p-4 sm:p-6 ${
+              className={`relative rounded-2xl border border-amber-400/25 bg-[#090909] overflow-hidden select-none p-4 sm:p-6 ${
                 prefersReducedMotion
                   ? ""
                   : dragging
@@ -125,14 +125,14 @@ export function Vehicle360Modal({
               }`}
             >
               {/* Turntable angle badge */}
-              <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
-                <span className="inline-flex items-center gap-1.5 font-semibold text-navy">
-                  <MoveHorizontal className="h-3.5 w-3.5 text-amber-600" aria-hidden="true" />
+              <div className="flex items-center justify-between text-xs text-neutral-400 mb-2">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-white">
+                  <MoveHorizontal className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
                   {prefersReducedMotion
                     ? "Studio Three-Quarter View"
                     : "Drag horizontally for 360° studio view"}
                 </span>
-                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-navy">
+                <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-amber-300">
                   {normalizedAngle}°
                 </span>
               </div>

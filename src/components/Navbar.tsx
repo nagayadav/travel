@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, ArrowUpRight } from "lucide-react";
@@ -18,41 +19,19 @@ export function Navbar() {
           <Link
             href="/"
             onClick={() => setMobileOpen(false)}
-            className="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-gold rounded-lg py-1"
+            className="flex items-center group focus:outline-none focus-visible:ring-2 focus-visible:ring-gold rounded-lg py-1"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gold/15 border border-gold/40 group-hover:bg-gold/25 transition-colors">
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                aria-hidden="true"
-                className="text-gold"
-              >
-                <path
-                  d="M3 16.5C6.5 11.5 11.5 8.5 21 7.5"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M4 19.5H19"
-                  stroke="#FFFFFF"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeOpacity="0.85"
-                />
-                <circle cx="19" cy="7.5" r="2.2" fill="currentColor" />
-              </svg>
+            <div className="relative h-11 w-32 sm:h-12 sm:w-36 shrink-0">
+              <Image
+                src="/images/dasari-logo.png"
+                alt={SITE_CONFIG.brandName}
+                fill
+                priority
+                sizes="(max-width: 640px) 128px, 144px"
+                className="object-contain object-left transition-transform duration-200 group-hover:scale-[1.03]"
+              />
             </div>
-            <div className="flex flex-col">
-              <span className="font-sans text-base font-extrabold tracking-tight text-white leading-none">
-                {SITE_CONFIG.brandName}
-              </span>
-              <span className="text-[10px] font-medium uppercase tracking-widest text-gold/90 mt-0.5">
-                Premium Rides
-              </span>
-            </div>
+            <span className="sr-only">{SITE_CONFIG.brandName}</span>
           </Link>
 
           {/* Desktop Navigation */}
