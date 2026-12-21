@@ -8,9 +8,12 @@ import {
   type ReactNode,
 } from "react";
 
+export type BookingServiceMode = "Ride Booking" | "Car Rent";
+
 export type TripType = "One Way" | "Round Trip" | "Local" | "Airport";
 
 export interface BookingPrefill {
+  bookingMode?: BookingServiceMode;
   tripType?: TripType;
   from?: string;
   to?: string;

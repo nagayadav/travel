@@ -8,7 +8,7 @@ const WHATSAPP_HREF =
 
 export function ContactCtaSection() {
   return (
-    <section className="py-10 sm:py-14 bg-black">
+    <section id="contact" className="scroll-mt-20 py-10 sm:py-14 bg-black">
       <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-8">
         <div className="relative overflow-hidden rounded-[26px] border-2 border-[#FACC15]/85 bg-gradient-to-br from-[#0D0E11] via-[#090A0D] to-[#060709] px-5 pt-7 pb-24 sm:px-10 sm:pt-9 sm:pb-28 lg:px-12 lg:pt-9 lg:pb-28 shadow-[0_20px_60px_rgba(0,0,0,0.9),0_0_30px_rgba(250,204,21,0.14)]">
           {/* Bottom-Right Sunset Highway + White SUV Artwork */}

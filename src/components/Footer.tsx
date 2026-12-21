@@ -255,7 +255,7 @@ export function Footer() {
                 </Link>
               ))}
               <Link
-                href="/#book-ride"
+                href="#book-ride"
                 className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-b from-[#FDE047] via-[#FACC15] to-[#EAB308] px-4 py-2 text-xs font-extrabold text-black"
               >
                 <CarFront className="h-3.5 w-3.5" aria-hidden="true" />
@@ -297,7 +297,7 @@ export function Footer() {
                 return (
                   <li key={service.id}>
                     <Link
-                      href={`/services#${service.id}`}
+                      href="#services"
                       className="flex items-center justify-between rounded-full border border-white/15 bg-[#121318] pl-1.5 pr-3.5 py-1 text-xs font-medium text-neutral-200 hover:border-[#FACC15]/70"
                     >
                       <span className="inline-flex items-center gap-3">
@@ -603,7 +603,7 @@ export function Footer() {
 
               <div className="pt-1">
                 <Link
-                  href="/#book-ride"
+                  href="#book-ride"
                   className="inline-flex items-center gap-2 rounded-full bg-gradient-to-b from-[#FDE047] via-[#FACC15] to-[#EAB308] px-5 py-2 text-xs sm:text-sm font-extrabold text-black shadow-[0_6px_20px_rgba(250,204,21,0.3)] hover:brightness-105 transition-all"
                 >
                   <CarFront className="h-4 w-4 stroke-[2.2]" aria-hidden="true" />
@@ -632,7 +632,7 @@ export function Footer() {
                   return (
                     <li key={service.id}>
                       <Link
-                        href={`/services#${service.id}`}
+                        href="#services"
                         className="flex items-center gap-2.5 rounded-full border border-white/15 bg-[#101116]/90 pl-1.5 pr-4 py-1 text-xs sm:text-[13px] font-medium text-neutral-200 hover:border-[#FACC15]/70 hover:text-white transition-all"
                       >
                         <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FACC15] text-black">

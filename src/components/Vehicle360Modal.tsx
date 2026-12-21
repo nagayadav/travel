@@ -5,6 +5,7 @@ import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   Briefcase,
+  Calendar,
   Check,
   MoveHorizontal,
   RotateCcw,
@@ -17,7 +18,7 @@ import type { VehicleItem } from "@/config/site";
 interface Vehicle360ModalProps {
   vehicle: VehicleItem | null;
   onClose: () => void;
-  onBookVehicle: (vehicle: VehicleItem) => void;
+  onBookVehicle: (vehicle: VehicleItem, mode?: "ride" | "rent") => void;
 }
 
 export function Vehicle360Modal({
@@ -73,7 +74,7 @@ export function Vehicle360Modal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="vehicle-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy/75 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
       onClick={onClose}
     >
       <motion.div
@@ -82,17 +83,17 @@ export function Vehicle360Modal({
         exit={{ opacity: 0, scale: 0.96 }}
         transition={{ duration: 0.2 }}
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-4xl rounded-2xl bg-white shadow-2xl overflow-hidden border border-slate-200 max-h-[90vh] overflow-y-auto"
+        className="relative w-full max-w-4xl rounded-3xl bg-[#0B0B0E] text-white shadow-[0_24px_80px_rgba(0,0,0,0.95),0_0_40px_rgba(250,204,21,0.2)] overflow-hidden border border-[#FACC15]/70 max-h-[90vh] overflow-y-auto"
       >
         {/* Top Bar */}
-        <div className="flex items-center justify-between gap-4 border-b border-slate-100 px-5 sm:px-7 py-4 bg-surface">
+        <div className="flex items-center justify-between gap-4 border-b border-[#FACC15]/25 px-5 sm:px-7 py-4 bg-[#101116]">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-amber-700">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#FACC15]">
               {vehicle.category} • {vehicle.typicalUse}
             </span>
             <h3
               id="vehicle-modal-title"
-              className="font-sans text-lg sm:text-xl font-extrabold text-navy"
+              className="font-sans text-lg sm:text-xl font-extrabold text-white"
             >
               {vehicle.name}
             </h3>
@@ -101,7 +102,7 @@ export function Vehicle360Modal({
             type="button"
             onClick={onClose}
             aria-label="Close vehicle details"
-            className="rounded-xl p-2 text-slate-500 hover:bg-slate-200/70 hover:text-navy transition-colors"
+            className="rounded-xl border border-white/15 bg-black/60 p-2 text-neutral-300 hover:border-[#FACC15]/70 hover:text-[#FACC15] transition-colors"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -116,7 +117,7 @@ export function Vehicle360Modal({
               onPointerUp={handlePointerUp}
               onPointerCancel={handlePointerUp}
               style={{ perspective: "1100px" }}
-              className={`relative rounded-2xl border border-amber-400/25 bg-[#090909] overflow-hidden select-none p-4 sm:p-6 ${
+              className={`relative rounded-2xl border border-[#FACC15]/40 bg-[#060709] overflow-hidden select-none p-4 sm:p-6 shadow-[inset_0_0_32px_rgba(250,204,21,0.1)] ${
                 prefersReducedMotion
                   ? ""
                   : dragging
@@ -127,17 +128,25 @@ export function Vehicle360Modal({
               {/* Turntable angle badge */}
               <div className="flex items-center justify-between text-xs text-neutral-400 mb-2">
                 <span className="inline-flex items-center gap-1.5 font-semibold text-white">
-                  <MoveHorizontal className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
+                  <MoveHorizontal className="h-3.5 w-3.5 text-[#FACC15]" aria-hidden="true" />
                   {prefersReducedMotion
                     ? "Studio Three-Quarter View"
                     : "Drag horizontally for 360° studio view"}
                 </span>
-                <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-amber-300">
+                <span className="rounded-full border border-[#FACC15]/35 bg-[#FACC15]/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#FDE047]">
                   {normalizedAngle}°
                 </span>
               </div>
 
               <div className="relative h-56 sm:h-72 w-full flex items-center justify-center">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-10 top-6 bottom-6 rounded-full opacity-80 blur-2xl"
+                  style={{
+                    background:
+                      "radial-gradient(circle, rgba(250, 204, 21, 0.25) 0%, transparent 72%)",
+                  }}
+                />
                 <div
                   style={
                     prefersReducedMotion
@@ -154,25 +163,25 @@ export function Vehicle360Modal({
                     alt={`${vehicle.name} studio showcase`}
                     fill
                     sizes="(max-width: 1024px) 100vw, 55vw"
-                    className="object-contain pointer-events-none"
+                    className="object-contain pointer-events-none mix-blend-lighten [mask-image:radial-gradient(ellipse_92%_86%_at_50%_50%,#000_58%,transparent_96%)]"
                   />
                 </div>
               </div>
 
-              {/* Studio Turntable Ring Graphic */}
-              <div className="mt-2 flex items-center justify-between gap-4 border-t border-slate-100 pt-3">
+              {/* Studio Turntable Controls */}
+              <div className="mt-2 flex items-center justify-between gap-4 border-t border-white/10 pt-3">
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setAngle((prev) => prev - 30)}
-                    className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-navy hover:bg-slate-50"
+                    className="rounded-lg border border-[#FACC15]/40 bg-black/60 px-2.5 py-1 text-xs font-semibold text-white hover:border-[#FACC15] hover:text-[#FDE047] transition-colors"
                   >
                     Rotate -30°
                   </button>
                   <button
                     type="button"
                     onClick={() => setAngle((prev) => prev + 30)}
-                    className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-navy hover:bg-slate-50"
+                    className="rounded-lg border border-[#FACC15]/40 bg-black/60 px-2.5 py-1 text-xs font-semibold text-white hover:border-[#FACC15] hover:text-[#FDE047] transition-colors"
                   >
                     Rotate +30°
                   </button>
@@ -180,7 +189,7 @@ export function Vehicle360Modal({
                 <button
                   type="button"
                   onClick={() => setAngle(0)}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-navy"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-neutral-300 hover:text-[#FACC15] transition-colors"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   Reset
@@ -192,48 +201,48 @@ export function Vehicle360Modal({
           {/* Vehicle Specs & Booking Action */}
           <div className="lg:col-span-5 flex flex-col justify-between space-y-5">
             <div className="space-y-4">
-              <p className="text-sm text-slate-600 leading-relaxed">
+              <p className="text-sm text-neutral-300 leading-relaxed">
                 {vehicle.description}
               </p>
 
               <div className="grid grid-cols-2 gap-2.5 text-xs">
-                <div className="rounded-xl bg-surface border border-slate-200/80 p-3 flex items-center gap-2.5">
-                  <Users className="h-4 w-4 text-navy shrink-0" aria-hidden="true" />
+                <div className="rounded-xl bg-black/70 border border-[#FACC15]/30 p-3 flex items-center gap-2.5">
+                  <Users className="h-4 w-4 text-[#FACC15] shrink-0" aria-hidden="true" />
                   <div>
-                    <p className="text-slate-400">Seating</p>
-                    <p className="font-bold text-navy">{vehicle.passengers}</p>
+                    <p className="text-neutral-400">Seating</p>
+                    <p className="font-bold text-white">{vehicle.passengers}</p>
                   </div>
                 </div>
 
-                <div className="rounded-xl bg-surface border border-slate-200/80 p-3 flex items-center gap-2.5">
-                  <Briefcase className="h-4 w-4 text-navy shrink-0" aria-hidden="true" />
+                <div className="rounded-xl bg-black/70 border border-[#FACC15]/30 p-3 flex items-center gap-2.5">
+                  <Briefcase className="h-4 w-4 text-[#FACC15] shrink-0" aria-hidden="true" />
                   <div>
-                    <p className="text-slate-400">Luggage</p>
-                    <p className="font-bold text-navy">{vehicle.luggage}</p>
+                    <p className="text-neutral-400">Luggage</p>
+                    <p className="font-bold text-white">{vehicle.luggage}</p>
                   </div>
                 </div>
 
-                <div className="rounded-xl bg-surface border border-slate-200/80 p-3 flex items-center gap-2.5 col-span-2">
-                  <Snowflake className="h-4 w-4 text-navy shrink-0" aria-hidden="true" />
+                <div className="rounded-xl bg-black/70 border border-[#FACC15]/30 p-3 flex items-center gap-2.5 col-span-2">
+                  <Snowflake className="h-4 w-4 text-[#FACC15] shrink-0" aria-hidden="true" />
                   <div>
-                    <p className="text-slate-400">Cabin Climate &amp; Comfort</p>
-                    <p className="font-bold text-navy">{vehicle.ac}</p>
+                    <p className="text-neutral-400">Cabin Climate &amp; Comfort</p>
+                    <p className="font-bold text-white">{vehicle.ac}</p>
                   </div>
                 </div>
               </div>
 
               <div className="space-y-2">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-[#FACC15]">
                   Key Highlights
                 </h4>
                 <ul className="space-y-1.5">
                   {vehicle.highlights.map((item) => (
                     <li
                       key={item}
-                      className="flex items-start gap-2 text-sm text-slate-700"
+                      className="flex items-start gap-2 text-sm text-neutral-200"
                     >
                       <Check
-                        className="h-4 w-4 text-amber-600 shrink-0 mt-0.5"
+                        className="h-4 w-4 text-[#FACC15] shrink-0 mt-0.5"
                         aria-hidden="true"
                       />
                       <span>{item}</span>
@@ -243,20 +252,51 @@ export function Vehicle360Modal({
               </div>
             </div>
 
-            <div className="pt-4 border-t border-slate-100 space-y-3">
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-500">Indicative Tariff</span>
-                <span className="font-bold text-amber-700">
-                  {vehicle.tariffNote}
-                </span>
+            <div className="pt-4 border-t border-white/10 space-y-3">
+              <div className="grid grid-cols-2 gap-2.5 rounded-xl border border-[#FACC15]/35 bg-black/60 p-3 text-center">
+                <div>
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
+                    Ride Booking
+                  </span>
+                  <p className="mt-0.5 text-base font-extrabold text-[#FACC15]">
+                    {vehicle.rateValue}
+                    <span className="text-xs font-semibold text-white">
+                      {" "}
+                      {vehicle.rateUnit}
+                    </span>
+                  </p>
+                </div>
+                <div className="border-l border-white/15">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
+                    Car Rent
+                  </span>
+                  <p className="mt-0.5 text-base font-extrabold text-[#FACC15]">
+                    {vehicle.rentValue ?? "₹2,999"}
+                    <span className="text-xs font-semibold text-white">
+                      {" "}
+                      {vehicle.rentUnit ?? "/day"}
+                    </span>
+                  </p>
+                </div>
               </div>
-              <button
-                type="button"
-                onClick={() => onBookVehicle(vehicle)}
-                className="w-full rounded-xl bg-gold px-5 py-3 text-sm font-bold text-navy shadow-md hover:bg-gold-hover transition-colors"
-              >
-                Book This Car
-              </button>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => onBookVehicle(vehicle, "ride")}
+                  className="rounded-full bg-gradient-to-b from-[#FEF08A] via-[#FACC15] to-[#EAB308] px-4 py-2.5 text-sm font-extrabold text-black shadow-[0_4px_18px_rgba(250,204,21,0.4)] hover:brightness-105 transition-all"
+                >
+                  Book a Ride
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onBookVehicle(vehicle, "rent")}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#FACC15]/80 bg-black/80 px-4 py-2.5 text-sm font-bold text-white hover:bg-[#FACC15] hover:text-black transition-all"
+                >
+                  <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                  Rent Now
+                </button>
+              </div>
             </div>
           </div>
         </div>

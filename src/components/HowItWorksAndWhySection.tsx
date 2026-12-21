@@ -46,7 +46,7 @@ function WhyCardIcon({ index }: { index: number }) {
 
 export function HowItWorksAndWhySection() {
   return (
-    <section className="py-12 sm:py-16 bg-black">
+    <section id="about" className="scroll-mt-20 py-12 sm:py-16 bg-black">
       <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-8">
         {/* Black & Gold Why Choose Us Showcase */}
         <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-[#07080B] px-5 py-7 sm:px-8 sm:py-9 lg:px-10 lg:py-10 shadow-[0_24px_80px_rgba(0,0,0,0.92)]">

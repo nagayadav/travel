@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
@@ -9,8 +10,21 @@ const HeroCar3D = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-[300px] sm:h-[450px] md:h-[490px] lg:h-[540px] xl:h-[580px] w-full items-center justify-center">
-        <div className="h-44 w-72 rounded-full border border-amber-400/35 bg-amber-500/10 blur-md animate-pulse" />
+      <div className="relative flex h-[300px] sm:h-[450px] md:h-[490px] lg:h-[540px] xl:h-[580px] w-full items-center justify-center">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-8 mx-auto h-24 w-72 sm:w-96 rounded-full bg-[#FACC15]/25 blur-2xl"
+        />
+        <div className="relative h-56 w-[88%] max-w-[540px] sm:h-72 lg:h-80">
+          <Image
+            src="/images/cars/hero-front-left.jpg"
+            alt="Dasari Travels showroom vehicle preview"
+            fill
+            priority
+            sizes="(max-width: 640px) 90vw, 540px"
+            className="object-contain object-center mix-blend-lighten opacity-90 [mask-image:radial-gradient(ellipse_90%_85%_at_50%_50%,#000_55%,transparent_96%)]"
+          />
+        </div>
       </div>
     ),
   }
@@ -19,8 +33,9 @@ const HeroCar3D = dynamic(
 export function HeroSection() {
   return (
     <section
+      id="home"
       aria-label="Dasari Travels 3D Showroom Hero"
-      className="relative overflow-hidden bg-[#000000] text-white flex flex-col items-center justify-start pt-5 pb-16 sm:pt-7 sm:pb-20"
+      className="scroll-mt-20 relative overflow-hidden bg-[#000000] text-white flex flex-col items-center justify-start pt-5 pb-16 sm:pt-7 sm:pb-20"
     >
       {/* Deep Dark Surroundings with Subtle Outer Golden Curves (Zero Box Edges) */}
       <div

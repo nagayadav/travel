@@ -6,9 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   Briefcase,
-  ChevronRight,
-  MapPin,
-  ShieldCheck,
+  Calendar,
   Snowflake,
   Users,
 } from "lucide-react";
@@ -19,15 +17,21 @@ import { Vehicle360Modal } from "./Vehicle360Modal";
 export function FleetSection({ showAllTitle = false }: { showAllTitle?: boolean }) {
   const [selectedModalVehicle, setSelectedModalVehicle] =
     useState<VehicleItem | null>(null);
+  const [bookingMode, setBookingMode] = useState<"ride" | "rent">("ride");
 
   const prefersReducedMotion = useReducedMotion();
   const { triggerBookingPrefill } = useBookingPrefill();
   const pathname = usePathname();
   const router = useRouter();
 
-  const handleBookVehicle = (vehicle: VehicleItem) => {
+  const handleBookVehicle = (
+    vehicle: VehicleItem,
+    mode: "ride" | "rent" = "ride"
+  ) => {
     setSelectedModalVehicle(null);
     triggerBookingPrefill({
+      bookingMode: mode === "rent" ? "Car Rent" : "Ride Booking",
+      tripType: mode === "rent" ? "Round Trip" : undefined,
       selectedVehicleId: vehicle.id,
       passengers: String(Math.min(4, vehicle.maxPassengers)),
     });
@@ -45,7 +49,7 @@ export function FleetSection({ showAllTitle = false }: { showAllTitle?: boolean 
       id="fleet"
       aria-labelledby="fleet-heading"
       data-view={showAllTitle ? "full-fleet" : "home-fleet"}
-      className="relative bg-black py-10 sm:py-14 lg:py-16 overflow-hidden"
+      className="scroll-mt-20 relative bg-black py-10 sm:py-14 lg:py-16 overflow-hidden"
     >
       <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-8">
         {/* Single Unified Black & Gold Fleet Showcase */}
@@ -150,7 +154,7 @@ export function FleetSection({ showAllTitle = false }: { showAllTitle?: boolean 
           {/* Top Header Row */}
           <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5 lg:gap-6">
             {/* Top-Left Brand Logo (Centered on Mobile) */}
-            <div className="self-center shrink-0 lg:pl-10">
+            <div className="self-center shrink-0 lg:pl-8">
               <div className="relative h-14 w-44 sm:h-16 sm:w-44">
                 <Image
                   src="/images/dasari-logo.png"
@@ -162,6 +166,12 @@ export function FleetSection({ showAllTitle = false }: { showAllTitle?: boolean 
               </div>
             </div>
 
+            {/* Subtle Left Hairline Divider */}
+            <div
+              aria-hidden="true"
+              className="hidden lg:block h-16 w-px bg-white/15 shrink-0"
+            />
+
             {/* Top-Center Title & Description */}
             <div className="flex-1 min-w-0 text-center px-1 sm:px-2">
               <h2
@@ -169,27 +179,16 @@ export function FleetSection({ showAllTitle = false }: { showAllTitle?: boolean 
                 className="font-sans text-[26px] sm:text-3xl xl:text-[38px] font-extrabold tracking-tight leading-[1.14]"
               >
                 <span className="text-white">Our Vehicle </span>
-                <span className="relative inline-block text-[#FACC15]">
-                  Categories
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 230 14"
-                    fill="none"
-                    className="pointer-events-none absolute -bottom-1.5 left-0 h-3 w-full"
-                  >
-                    <path
-                      d="M4 10C72 2.5 154 2 226 10"
-                      stroke="#FACC15"
-                      strokeWidth="4.2"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                </span>
+                <span className="text-[#FACC15]">Categories</span>
               </h2>
 
-              <p className="mt-2.5 text-xs sm:text-sm text-neutral-200/90 leading-relaxed max-w-lg mx-auto">
-                Choose from a wide range of well-maintained vehicles for local,
-                outstation, airport, and tour travel.
+              <p className="mt-2.5 text-xs sm:text-sm text-neutral-200/95 leading-relaxed max-w-xl mx-auto">
+                Choose your perfect travel option —{" "}
+                <strong className="font-bold text-[#FACC15]">Book a Ride</strong>{" "}
+                for your immediate travel
+                <br className="hidden sm:inline" /> or{" "}
+                <strong className="font-bold text-[#FACC15]">Rent a Car</strong>{" "}
+                for your longer journeys.
               </p>
             </div>
 
@@ -273,33 +272,23 @@ export function FleetSection({ showAllTitle = false }: { showAllTitle?: boolean 
                     </div>
                   </div>
 
-                  {/* 5 Golden Stars Flanked by Lines */}
-                  <div className="mt-1.5 flex items-center justify-center gap-2">
-                    <span
-                      aria-hidden="true"
-                      className="h-[1.5px] w-6 sm:w-8 rounded-full bg-white/75"
-                    />
-                    <div
-                      className="flex items-center gap-1 text-[#FACC15]"
-                      aria-label="5 star experienced drivers"
-                    >
-                      {Array.from({ length: 5 }).map((_, i) => (
-                        <svg
-                          key={i}
-                          viewBox="0 0 20 20"
-                          fill="currentColor"
-                          className="h-3 w-3"
-                          aria-hidden="true"
-                        >
-                          <path d="M10 1.5l2.58 5.23 5.77.84-4.17 4.07.98 5.75L10 14.67l-5.16 2.72.98-5.75L1.65 7.57l5.77-.84L10 1.5z" />
-                        </svg>
-                      ))}
-                    </div>
-                    <span
-                      aria-hidden="true"
-                      className="h-[1.5px] w-6 sm:w-8 rounded-full bg-white/75"
-                    />
-                  </div>
+            {/* 5 Golden Stars */}
+            <div
+              className="mt-2 flex items-center justify-center gap-1 text-[#FACC15]"
+              aria-label="5 star experienced drivers"
+            >
+              {Array.from({ length: 5 }).map((_, i) => (
+                <svg
+                  key={i}
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                  className="h-3.5 w-3.5"
+                  aria-hidden="true"
+                >
+                  <path d="M10 1.5l2.58 5.23 5.77.84-4.17 4.07.98 5.75L10 14.67l-5.16 2.72.98-5.75L1.65 7.57l5.77-.84L10 1.5z" />
+                </svg>
+              ))}
+            </div>
                 </div>
 
                 {/* Right Golden Laurel Branch */}
@@ -321,6 +310,129 @@ export function FleetSection({ showAllTitle = false }: { showAllTitle?: boolean 
                   />
                 </svg>
               </div>
+            </div>
+          </div>
+
+          {/* Centered Dual Mode Selector: Ride Booking vs Car Rent */}
+          <div className="relative z-10 mt-6 flex justify-center">
+            <div
+              role="tablist"
+              aria-label="Travel booking mode"
+              className="grid w-full max-w-[660px] grid-cols-1 sm:grid-cols-2 gap-1.5 rounded-2xl border border-[#FACC15]/75 bg-[#0A0A0D]/90 p-1.5 shadow-[0_0_28px_rgba(250,204,21,0.22),inset_0_0_16px_rgba(250,204,21,0.08)]"
+            >
+              {/* Tab 1: Ride Booking */}
+              <button
+                type="button"
+                role="tab"
+                aria-selected={bookingMode === "ride"}
+                onClick={() => setBookingMode("ride")}
+                className={`flex items-center justify-center gap-3 rounded-xl px-4 py-2.5 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FDE047] ${
+                  bookingMode === "ride"
+                    ? "bg-gradient-to-b from-[#FEF08A] via-[#FACC15] to-[#EAB308] text-black shadow-[0_0_24px_rgba(250,204,21,0.45)]"
+                    : "bg-transparent text-white hover:bg-white/5"
+                }`}
+              >
+                <svg
+                  viewBox="0 0 36 32"
+                  fill="none"
+                  className={`h-8 w-9 shrink-0 ${
+                    bookingMode === "ride" ? "text-black" : "text-[#FACC15]"
+                  }`}
+                  aria-hidden="true"
+                >
+                  <circle cx="26.5" cy="9.5" r="3.2" fill="currentColor" />
+                  <path
+                    d="M21 25V17.5C21 15.5 22.8 14 25.5 14H27.5C30.2 14 32 15.5 32 17.5V25H29V20H24V25H21Z"
+                    fill="currentColor"
+                  />
+                  <path
+                    d="M4 17.5L6.8 11.8C7.5 10.4 8.9 9.5 10.5 9.5H17.5C18.9 9.5 20.1 10.2 20.8 11.3L19.2 14.5H9.2L7.5 17.5H19V24.5C19 25.3 18.3 26 17.5 26H15.5C14.7 26 14 25.3 14 24.5V23.5H7V24.5C7 25.3 6.3 26 5.5 26H3.8C3 26 2.5 25.3 2.5 24.5V19.5C2.5 18.5 3.1 17.8 4 17.5Z"
+                    fill="currentColor"
+                  />
+                  <circle cx="6.2" cy="20.2" r="1.4" fill={bookingMode === "ride" ? "#FACC15" : "#0A0A0D"} />
+                  <circle cx="15.8" cy="20.2" r="1.4" fill={bookingMode === "ride" ? "#FACC15" : "#0A0A0D"} />
+                </svg>
+                <div>
+                  <div className="font-sans text-base sm:text-lg font-extrabold leading-tight">
+                    Ride Booking
+                  </div>
+                  <div
+                    className={`text-[11px] font-medium leading-tight mt-0.5 ${
+                      bookingMode === "ride"
+                        ? "text-black/85"
+                        : "text-neutral-300"
+                    }`}
+                  >
+                    Instant, hassle-free travel
+                  </div>
+                </div>
+              </button>
+
+              {/* Tab 2: Car Rent */}
+              <button
+                type="button"
+                role="tab"
+                aria-selected={bookingMode === "rent"}
+                onClick={() => setBookingMode("rent")}
+                className={`flex items-center justify-center gap-3 rounded-xl px-4 py-2.5 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FDE047] ${
+                  bookingMode === "rent"
+                    ? "bg-gradient-to-b from-[#FEF08A] via-[#FACC15] to-[#EAB308] text-black shadow-[0_0_24px_rgba(250,204,21,0.45)]"
+                    : "bg-transparent text-white hover:bg-white/5"
+                }`}
+              >
+                <svg
+                  viewBox="0 0 36 32"
+                  fill="none"
+                  className={`h-8 w-9 shrink-0 ${
+                    bookingMode === "rent" ? "text-black" : "text-[#FACC15]"
+                  }`}
+                  aria-hidden="true"
+                >
+                  <rect
+                    x="3"
+                    y="5"
+                    width="19"
+                    height="17"
+                    rx="2.5"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                  />
+                  <path
+                    d="M8 3V6.5M17 3V6.5M3 10.5H22"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="8" cy="14.5" r="1.3" fill="currentColor" />
+                  <circle cx="12.5" cy="14.5" r="1.3" fill="currentColor" />
+                  <circle cx="17" cy="14.5" r="1.3" fill="currentColor" />
+                  <circle cx="8" cy="18.5" r="1.3" fill="currentColor" />
+                  <path
+                    d="M15 21.5L17.2 17C17.8 15.8 19 15 20.4 15H27.6C29 15 30.2 15.8 30.8 17L33 21.5C33.8 22 34.2 22.8 34.2 23.8V27C34.2 27.6 33.7 28 33.1 28H31.2C30.6 28 30.2 27.6 30.2 27V26H17.8V27C17.8 27.6 17.4 28 16.8 28H14.9C14.3 28 13.8 27.6 13.8 27V23.8C13.8 22.8 14.2 22 15 21.5Z"
+                    fill="currentColor"
+                  />
+                  <path
+                    d="M19.2 17.2L17.8 20.5H30.2L28.8 17.2H19.2Z"
+                    fill={bookingMode === "rent" ? "#FACC15" : "#0A0A0D"}
+                  />
+                  <circle cx="17.8" cy="23.2" r="1.3" fill={bookingMode === "rent" ? "#FACC15" : "#0A0A0D"} />
+                  <circle cx="30.2" cy="23.2" r="1.3" fill={bookingMode === "rent" ? "#FACC15" : "#0A0A0D"} />
+                </svg>
+                <div>
+                  <div className="font-sans text-base sm:text-lg font-extrabold leading-tight">
+                    Car Rent
+                  </div>
+                  <div
+                    className={`text-[11px] font-medium leading-tight mt-0.5 ${
+                      bookingMode === "rent"
+                        ? "text-black/85"
+                        : "text-neutral-300"
+                    }`}
+                  >
+                    Rent for hours, days or outstation
+                  </div>
+                </div>
+              </button>
             </div>
           </div>
 
@@ -398,7 +510,7 @@ export function FleetSection({ showAllTitle = false }: { showAllTitle?: boolean 
                     {vehicle.name}
                   </h3>
 
-                  <div className="mt-2.5 flex items-center justify-center gap-3 text-[11px] sm:text-xs font-medium text-neutral-200 whitespace-nowrap">
+                  <div className="mt-2.5 flex items-center justify-center gap-2 text-[11px] sm:text-xs font-medium text-neutral-200 whitespace-nowrap">
                     <span className="inline-flex items-center gap-1">
                       <Users
                         className="h-3.5 w-3.5 text-[#FACC15] shrink-0"
@@ -406,6 +518,10 @@ export function FleetSection({ showAllTitle = false }: { showAllTitle?: boolean 
                       />
                       <span>{vehicle.passengers}</span>
                     </span>
+                    <span
+                      aria-hidden="true"
+                      className="h-3 w-px bg-white/30"
+                    />
                     <span className="inline-flex items-center gap-1">
                       <Briefcase
                         className="h-3.5 w-3.5 text-[#FACC15] shrink-0"
@@ -413,6 +529,10 @@ export function FleetSection({ showAllTitle = false }: { showAllTitle?: boolean 
                       />
                       <span>{vehicle.luggage}</span>
                     </span>
+                    <span
+                      aria-hidden="true"
+                      className="h-3 w-px bg-white/30"
+                    />
                     <span className="inline-flex items-center gap-1">
                       <Snowflake
                         className="h-3.5 w-3.5 text-[#FACC15] shrink-0"
@@ -425,149 +545,97 @@ export function FleetSection({ showAllTitle = false }: { showAllTitle?: boolean 
                   {/* Subtle Divider */}
                   <div
                     aria-hidden="true"
-                    className="my-3.5 h-px w-full bg-gradient-to-r from-transparent via-white/25 to-transparent"
+                    className="my-3 h-px w-full bg-gradient-to-r from-transparent via-white/25 to-transparent"
                   />
 
-                  {/* Inline Price Row: [From] ₹XX /km */}
-                  <div className="flex items-center justify-center gap-2">
-                    <span className="rounded-full bg-gradient-to-r from-[#FACC15]/90 to-[#CA8A04]/85 px-2.5 py-0.5 text-[11px] font-extrabold text-black leading-tight">
-                      From
-                    </span>
-                    <p className="flex items-baseline gap-0.5 leading-none">
-                      <span className="text-[28px] sm:text-[32px] font-extrabold tracking-tight text-[#FACC15]">
-                        {vehicle.rateValue ?? vehicle.tariffNote}
-                      </span>
-                      {vehicle.rateUnit ? (
-                        <span className="text-base sm:text-lg font-bold text-white/95">
-                          {vehicle.rateUnit}
-                        </span>
-                      ) : null}
-                    </p>
-                  </div>
+                  {/* Dual Columns: Ride Booking (/km) | Car Rent (/day) */}
+                  <div className="relative grid grid-cols-2 gap-2.5 pt-0.5">
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-y-1 left-1/2 w-px -translate-x-1/2 bg-white/20"
+                    />
 
-                  {/* Book Now CTA with Black Circle Chevron */}
-                  <div className="mt-4 flex justify-center">
-                    <button
-                      type="button"
-                      onClick={() => handleBookVehicle(vehicle)}
-                      className="inline-flex min-w-[168px] items-center justify-center gap-2.5 rounded-full bg-gradient-to-b from-[#FDE047] via-[#FACC15] to-[#EAB308] pl-6 pr-2.5 py-2 text-sm font-extrabold text-black shadow-[0_6px_22px_rgba(250,204,21,0.35)] hover:brightness-105 hover:shadow-[0_8px_28px_rgba(250,204,21,0.5)] active:scale-[0.98] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FDE047]"
-                    >
-                      <span>Book Now</span>
-                      <span
-                        aria-hidden="true"
-                        className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-black text-white"
-                      >
-                        <ChevronRight className="h-3.5 w-3.5 stroke-[2.8]" />
+                    {/* Left Column: Ride Booking */}
+                    <div className="flex flex-col items-center">
+                      <span className="rounded-full bg-gradient-to-r from-[#FDE047] via-[#FACC15] to-[#EAB308] px-2.5 py-0.5 text-[10.5px] font-extrabold text-black shadow-[0_2px_10px_rgba(250,204,21,0.3)] whitespace-nowrap">
+                        Ride Booking
                       </span>
-                    </button>
+
+                      <p className="mt-2.5 flex items-baseline justify-center gap-1 leading-none whitespace-nowrap">
+                        <span className="text-[11px] font-medium text-white/95">
+                          From
+                        </span>
+                        <span className="text-[19px] sm:text-[21px] font-extrabold tracking-tight text-[#FACC15]">
+                          {vehicle.rateValue ?? vehicle.tariffNote}
+                        </span>
+                        {vehicle.rateUnit ? (
+                          <span className="text-[11px] font-semibold text-white/95">
+                            {vehicle.rateUnit}
+                          </span>
+                        ) : null}
+                      </p>
+
+                      <button
+                        type="button"
+                        onClick={() => handleBookVehicle(vehicle, "ride")}
+                        className={`mt-3 w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-gradient-to-b from-[#FEF08A] via-[#FACC15] to-[#EAB308] px-2 py-2 text-[11px] sm:text-xs font-extrabold text-black shadow-[0_4px_18px_rgba(250,204,21,0.42)] hover:brightness-105 active:scale-[0.98] transition-all whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FDE047] ${
+                          bookingMode === "ride" ? "ring-1 ring-[#FEF08A]/70" : "opacity-90 hover:opacity-100"
+                        }`}
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.1"
+                          className="h-3.5 w-3.5 shrink-0"
+                          aria-hidden="true"
+                        >
+                          <circle cx="12" cy="12" r="9" />
+                          <circle cx="12" cy="12" r="2" fill="currentColor" />
+                          <path d="M3.6 10.5H20.4M12 14V21" strokeLinecap="round" />
+                        </svg>
+                        <span>Book a Ride</span>
+                      </button>
+                    </div>
+
+                    {/* Right Column: Car Rent */}
+                    <div className="flex flex-col items-center">
+                      <span className="rounded-full bg-gradient-to-r from-[#FDE047] via-[#FACC15] to-[#EAB308] px-3 py-0.5 text-[10.5px] font-extrabold text-black shadow-[0_2px_10px_rgba(250,204,21,0.3)] whitespace-nowrap">
+                        Car Rent
+                      </span>
+
+                      <p className="mt-2.5 flex items-baseline justify-center gap-1 leading-none whitespace-nowrap">
+                        <span className="text-[11px] font-medium text-white/95">
+                          From
+                        </span>
+                        <span className="text-[19px] sm:text-[21px] font-extrabold tracking-tight text-[#FACC15]">
+                          {vehicle.rentValue ?? "₹2,999"}
+                        </span>
+                        <span className="text-[11px] font-semibold text-white/95">
+                          {vehicle.rentUnit ?? "/day"}
+                        </span>
+                      </p>
+
+                      <button
+                        type="button"
+                        onClick={() => handleBookVehicle(vehicle, "rent")}
+                        className={`mt-3 group/rent w-full inline-flex items-center justify-center gap-1.5 rounded-full border px-2 py-2 text-[11px] sm:text-xs font-bold transition-all whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FDE047] active:scale-[0.98] ${
+                          bookingMode === "rent"
+                            ? "border-[#FEF08A] bg-[#FACC15]/15 text-[#FEF08A] shadow-[0_0_20px_rgba(250,204,21,0.35)] hover:bg-[#FACC15] hover:text-black"
+                            : "border-[#FACC15]/80 bg-[#0D0E12]/95 text-white shadow-[0_0_12px_rgba(250,204,21,0.16)] hover:bg-[#FACC15] hover:text-black"
+                        }`}
+                      >
+                        <Calendar
+                          className="h-3.5 w-3.5 text-[#FACC15] group-hover/rent:text-black shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>Rent Now</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               </motion.article>
             ))}
-          </div>
-
-          {/* Bottom 4-Item Trust & Support Strip */}
-          <div className="relative z-10 mt-6 sm:mt-7 rounded-2xl border border-[#FACC15]/55 bg-[#0C0B08]/92 px-4 py-4 sm:px-8 sm:py-4.5 shadow-[0_12px_32px_rgba(0,0,0,0.85),inset_0_-8px_22px_rgba(250,204,21,0.12)] overflow-hidden">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-10 bottom-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#FACC15] to-transparent opacity-85"
-            />
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6 items-center">
-              {/* 1. Safe & Reliable Travel */}
-              <div className="flex items-center gap-2.5 sm:gap-3.5">
-                <ShieldCheck
-                  className="h-7 w-7 sm:h-9 sm:w-9 text-[#FACC15] shrink-0 stroke-[2]"
-                  aria-hidden="true"
-                />
-                <p className="text-[11px] sm:text-sm font-medium text-white leading-snug">
-                  Safe &amp;
-                  <br />
-                  Reliable Travel
-                </p>
-              </div>
-
-              {/* 2. Well-Maintained Vehicles */}
-              <div className="flex items-center gap-2.5 sm:gap-3.5">
-                <svg
-                  viewBox="0 0 48 36"
-                  fill="none"
-                  className="h-7 w-9 sm:h-9 sm:w-11 text-[#FACC15] shrink-0"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M38 2L39.5 6.5L44 8L39.5 9.5L38 14L36.5 9.5L32 8L36.5 6.5L38 2Z"
-                    fill="currentColor"
-                  />
-                  <path
-                    d="M8 21L12.5 13C13.6 11.2 15.5 10 17.6 10H29.4C31.5 10 33.4 11.2 34.5 13L39 21C41 21.5 42 23 42 25V29C42 30.1 41.1 31 40 31H37C35.9 31 35 30.1 35 29V28H12V29C12 30.1 11.1 31 10 31H7C5.9 31 5 30.1 5 29V25C5 23 6 21.5 8 21Z"
-                    fill="currentColor"
-                  />
-                  <path
-                    d="M14.5 14L12 19.5H35L32.5 14H14.5Z"
-                    fill="#0C0B08"
-                  />
-                  <circle cx="11.5" cy="23.5" r="2" fill="#0C0B08" />
-                  <circle cx="35.5" cy="23.5" r="2" fill="#0C0B08" />
-                </svg>
-                <p className="text-[11px] sm:text-sm font-medium text-white leading-snug">
-                  Well-Maintained
-                  <br />
-                  Vehicles
-                </p>
-              </div>
-
-              {/* 3. 24/7 Booking Support */}
-              <div className="flex items-center gap-2.5 sm:gap-3.5">
-                <svg
-                  viewBox="0 0 44 44"
-                  fill="none"
-                  className="h-7 w-7 sm:h-9 sm:w-9 text-[#FACC15] shrink-0"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M22 4C12.06 4 4 12.06 4 22C4 31.94 12.06 40 22 40C29.7 40 36.28 35.16 38.84 28.36"
-                    stroke="currentColor"
-                    strokeWidth="3.2"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M35 10L40 16L32 16.5"
-                    stroke="currentColor"
-                    strokeWidth="2.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <text
-                    x="10.5"
-                    y="26.5"
-                    fill="currentColor"
-                    fontSize="12.5"
-                    fontWeight="800"
-                    fontFamily="sans-serif"
-                  >
-                    24/7
-                  </text>
-                </svg>
-                <p className="text-[11px] sm:text-sm font-medium text-white leading-snug">
-                  24/7
-                  <br />
-                  Booking Support
-                </p>
-              </div>
-
-              {/* 4. Local, Outstation & Airport Trips */}
-              <div className="flex items-center gap-2.5 sm:gap-3.5">
-                <MapPin
-                  className="h-7 w-7 sm:h-9 sm:w-9 text-[#FACC15] shrink-0 stroke-[2]"
-                  aria-hidden="true"
-                />
-                <p className="text-[11px] sm:text-sm font-medium text-white leading-snug">
-                  Local, Outstation
-                  <br />
-                  &amp; Airport Trips
-                </p>
-              </div>
-            </div>
           </div>
         </div>
       </div>

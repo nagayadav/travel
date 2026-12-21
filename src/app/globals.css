@@ -22,8 +22,8 @@ html {
 }
 
 body {
-  background-color: #ffffff;
-  color: #101c30;
+  background-color: #000000;
+  color: #ffffff;
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

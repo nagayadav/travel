@@ -48,7 +48,7 @@ export function ServicesSection() {
     <section
       id="services"
       aria-labelledby="services-heading"
-      className="relative bg-[#060709] py-14 sm:py-16 lg:py-20 overflow-hidden"
+      className="scroll-mt-20 relative bg-[#060709] py-14 sm:py-16 lg:py-20 overflow-hidden"
     >
       {/* Shared SVG ClipPath matching the card golden crescent arc */}
       <svg

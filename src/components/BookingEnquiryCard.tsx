@@ -4,13 +4,13 @@ import { useMemo, useState } from "react";
 import Image from "next/image";
 import {
   Calendar,
+  Car,
   CheckCircle2,
   ClipboardCopy,
   Clock,
   Info,
   MapPin,
   MessageCircle,
-  Search,
   Sparkles,
   User,
   Users,
@@ -25,10 +25,12 @@ import {
 } from "@/config/site";
 import {
   type BookingPrefill,
+  type BookingServiceMode,
   type TripType,
   useBookingPrefill,
 } from "./BookingContext";
 
+const BOOKING_MODES: BookingServiceMode[] = ["Ride Booking", "Car Rent"];
 const TRIP_TYPES: TripType[] = ["One Way", "Round Trip", "Local", "Airport"];
 
 type FlowStep = "route" | "vehicles" | "contact" | "confirmed";
@@ -55,6 +57,9 @@ function BookingEnquiryForm({
   initialPrefill: BookingPrefill | null;
 }) {
   const [step, setStep] = useState<FlowStep>("route");
+  const [bookingMode, setBookingMode] = useState<BookingServiceMode>(
+    initialPrefill?.bookingMode ?? "Ride Booking"
+  );
   const [tripType, setTripType] = useState<TripType>(
     initialPrefill?.tripType ?? "One Way"
   );
@@ -128,18 +133,16 @@ function BookingEnquiryForm({
     return Object.keys(nextErrors).length === 0;
   };
 
-  const handleSearchVehicles = (e: React.FormEvent) => {
+  const handleRouteFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!validateRoute()) return;
+    window.open(routeWhatsappUrl, "_blank", "noopener,noreferrer");
+  };
 
-    if (
-      selectedVehicle &&
-      passengerCount > selectedVehicle.maxPassengers &&
-      !showAllVehicles
-    ) {
-      setSelectedVehicleId("");
+  const handleWhatsAppLinkClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!validateRoute()) {
+      e.preventDefault();
     }
-    setStep("vehicles");
   };
 
   const handleSelectVehicle = (vehicleId: string) => {
@@ -171,6 +174,7 @@ function BookingEnquiryForm({
   const buildEnquirySummaryText = () => {
     const lines = [
       `Dasari Travels — Ride Enquiry (${enquiryRef || "Draft"})`,
+      `Service Mode: ${bookingMode}`,
       `Trip Type: ${tripType}`,
       `From: ${from}`,
       `To: ${to}`,
@@ -178,7 +182,9 @@ function BookingEnquiryForm({
       ...(tripType === "Round Trip" && returnDate
         ? [`Return Date: ${returnDate}`]
         : []),
-      `Passengers: ${passengers}`,
+      ...(bookingMode === "Ride Booking"
+        ? [`Passengers: ${passengers}`]
+        : []),
       `Preferred Vehicle: ${selectedVehicle ? selectedVehicle.name : "Any matching vehicle"}`,
       `Name: ${customerName}`,
       `Mobile: ${customerMobile}`,
@@ -205,6 +211,33 @@ function BookingEnquiryForm({
     setCopied(false);
   };
 
+  const buildRouteWhatsAppText = () => {
+    const lines = [
+      "Hello Dasari Travels, I would like to book a ride:",
+      `Service Mode: ${bookingMode}`,
+      `Trip Type: ${tripType}`,
+      `From: ${from.trim() || "Not specified"}`,
+      `To: ${to.trim() || "Not specified"}`,
+      `Pickup Date: ${pickupDate || "Not specified"}`,
+      `Pickup Time: ${pickupTime || "Not specified"}`,
+      ...(tripType === "Round Trip"
+        ? [`Return Date: ${returnDate || "Not specified"}`]
+        : []),
+      ...(bookingMode === "Ride Booking"
+        ? [`Passengers: ${passengers}`]
+        : []),
+      ...(selectedVehicle ? [`Preferred Vehicle: ${selectedVehicle.name}`] : []),
+    ];
+    return lines.join("\n");
+  };
+
+  const ownerWhatsappNumber =
+    SITE_CONFIG.contact.whatsappNumber || "916305728398";
+
+  const routeWhatsappUrl = `https://wa.me/${ownerWhatsappNumber}?text=${encodeURIComponent(
+    buildRouteWhatsAppText()
+  )}`;
+
   const whatsappUrl = SITE_CONFIG.contact.whatsappNumber
     ? `https://wa.me/${SITE_CONFIG.contact.whatsappNumber}?text=${encodeURIComponent(
       buildEnquirySummaryText()
@@ -215,7 +248,7 @@ function BookingEnquiryForm({
     <section
       id="book-ride"
       aria-labelledby="book-ride-heading"
-      className="relative z-20 bg-[#000000] pt-2 pb-14 sm:pb-16"
+      className="scroll-mt-20 relative z-20 bg-[#000000] pt-2 pb-14 sm:pb-16"
     >
       <div className="relative mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
         {/* Outer Golden Halo + Luminous 1.5px Neon Gold Border */}
@@ -266,10 +299,10 @@ function BookingEnquiryForm({
 
               {/* Selected Vehicle Banner */}
               {selectedVehicle && step === "route" ? (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#FACC15]/45 bg-black/65 backdrop-blur-md px-4 py-3 text-sm">
-                  <div className="flex items-center gap-2.5 text-white">
+                <div className="inline-flex w-fit max-w-full flex-wrap items-center gap-3 sm:gap-4 rounded-xl border border-[#FACC15]/45 bg-black/65 backdrop-blur-md px-3.5 py-2 text-xs sm:text-sm">
+                  <div className="flex items-center gap-2 text-white">
                     <Sparkles
-                      className="h-4 w-4 text-[#FACC15] shrink-0"
+                      className="h-3.5 w-3.5 text-[#FACC15] shrink-0"
                       aria-hidden="true"
                     />
                     <span>
@@ -287,7 +320,7 @@ function BookingEnquiryForm({
                     onClick={() => setSelectedVehicleId("")}
                     className="text-xs font-semibold text-[#FDE047] underline hover:text-white"
                   >
-                    Change later
+                    Change
                   </button>
                 </div>
               ) : null}
@@ -295,43 +328,88 @@ function BookingEnquiryForm({
               {/* STEP 1: ROUTE ENTRY */}
               {step === "route" && (
                 <form
-                  onSubmit={handleSearchVehicles}
+                  onSubmit={handleRouteFormSubmit}
                   noValidate
                   className="space-y-5"
                 >
-                  {/* Rounded-Full Trip Type Tabs */}
-                  <div
-                    className="flex flex-wrap gap-2.5"
-                    role="radiogroup"
-                    aria-label="Trip type"
-                  >
-                    {TRIP_TYPES.map((type) => {
-                      const active = tripType === type;
-                      return (
-                        <button
-                          key={type}
-                          type="button"
-                          role="radio"
-                          aria-checked={active}
-                          onClick={() => {
-                            setTripType(type);
-                            setErrors({});
-                          }}
-                          className={`rounded-full px-5 py-2 text-sm font-bold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FDE047] ${active
-                            ? "bg-gradient-to-r from-[#FDE047] to-[#FBBF24] text-black shadow-[0_0_20px_rgba(250,204,21,0.45)]"
-                            : "bg-black/60 backdrop-blur-md border border-[#FACC15]/35 text-white hover:border-[#FACC15]/75 hover:bg-[#FACC15]/10"
+                  {/* Booking Mode (Ride Booking / Car Rent) + Trip Type Tabs */}
+                  <div className="flex flex-wrap items-center gap-3">
+                    <div
+                      className="inline-flex rounded-full border border-[#FACC15]/45 bg-black/70 p-1 backdrop-blur-md"
+                      role="radiogroup"
+                      aria-label="Service mode"
+                    >
+                      {BOOKING_MODES.map((mode) => {
+                        const active = bookingMode === mode;
+                        return (
+                          <button
+                            key={mode}
+                            type="button"
+                            role="radio"
+                            aria-checked={active}
+                            onClick={() => setBookingMode(mode)}
+                            className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-bold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FDE047] ${
+                              active
+                                ? "bg-gradient-to-r from-[#FDE047] to-[#FBBF24] text-black shadow-[0_0_20px_rgba(250,204,21,0.45)]"
+                                : "text-white hover:text-[#FDE047]"
                             }`}
-                        >
-                          {type}
-                        </button>
-                      );
-                    })}
+                          >
+                            {mode === "Ride Booking" ? (
+                              <Car className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            ) : (
+                              <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            )}
+                            <span>{mode}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <span
+                      aria-hidden="true"
+                      className="hidden sm:block h-6 w-px bg-[#FACC15]/30"
+                    />
+
+                    {/* Rounded-Full Trip Type Tabs */}
+                    <div
+                      className="flex flex-wrap gap-2.5"
+                      role="radiogroup"
+                      aria-label="Trip type"
+                    >
+                      {TRIP_TYPES.map((type) => {
+                        const active = tripType === type;
+                        return (
+                          <button
+                            key={type}
+                            type="button"
+                            role="radio"
+                            aria-checked={active}
+                            onClick={() => {
+                              setTripType(type);
+                              setErrors({});
+                            }}
+                            className={`rounded-full px-5 py-2 text-sm font-bold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FDE047] ${active
+                              ? "bg-gradient-to-r from-[#FDE047] to-[#FBBF24] text-black shadow-[0_0_20px_rgba(250,204,21,0.45)]"
+                              : "bg-black/60 backdrop-blur-md border border-[#FACC15]/35 text-white hover:border-[#FACC15]/75 hover:bg-[#FACC15]/10"
+                              }`}
+                          >
+                            {type}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
 
                   {/* Form Fields Grid */}
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
                     {/* From */}
-                    <div className="md:col-span-3">
+                    <div
+                      className={
+                        bookingMode === "Car Rent" && tripType !== "Round Trip"
+                          ? "md:col-span-4"
+                          : "md:col-span-3"
+                      }
+                    >
                       <label
                         htmlFor="booking-from"
                         className="block text-xs font-bold uppercase tracking-wider text-white/95 mb-1.5"
@@ -364,7 +442,13 @@ function BookingEnquiryForm({
                     </div>
 
                     {/* To */}
-                    <div className="md:col-span-3">
+                    <div
+                      className={
+                        bookingMode === "Car Rent" && tripType !== "Round Trip"
+                          ? "md:col-span-4"
+                          : "md:col-span-3"
+                      }
+                    >
                       <label
                         htmlFor="booking-to"
                         className="block text-xs font-bold uppercase tracking-wider text-white/95 mb-1.5"
@@ -468,7 +552,7 @@ function BookingEnquiryForm({
                       ) : null}
                     </div>
 
-                    {/* Return Date (Round Trip only) OR Passengers */}
+                    {/* Return Date (Round Trip only) OR Passengers (Ride Booking only) */}
                     {tripType === "Round Trip" ? (
                       <div className="md:col-span-2">
                         <label
@@ -501,7 +585,7 @@ function BookingEnquiryForm({
                           </p>
                         ) : null}
                       </div>
-                    ) : (
+                    ) : bookingMode === "Ride Booking" ? (
                       <div className="md:col-span-2">
                         <label
                           htmlFor="booking-passengers"
@@ -535,63 +619,124 @@ function BookingEnquiryForm({
                           </select>
                         </div>
                       </div>
-                    )}
+                    ) : null}
                   </div>
 
-                  {/* Bottom Row: Info Note + Rounded-Full Search Vehicles Button */}
-                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pt-1">
-                    {tripType === "Round Trip" ? (
-                      <div className="w-full sm:w-56">
+                  {/* Bottom Row: Passengers (Round Trip + Ride Booking) + Select Car Model + Info Note + Contact & WhatsApp */}
+                  <div className="flex flex-col lg:flex-row items-stretch lg:items-end justify-between gap-4 pt-1">
+                    <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-end gap-4 flex-1">
+                      {tripType === "Round Trip" && bookingMode === "Ride Booking" ? (
+                        <div className="w-full sm:w-52">
+                          <label
+                            htmlFor="booking-passengers-rt"
+                            className="block text-xs font-bold uppercase tracking-wider text-white/95 mb-1.5"
+                          >
+                            Passengers
+                          </label>
+                          <div className="relative">
+                            <Users
+                              className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-[#FACC15]"
+                              aria-hidden="true"
+                            />
+                            <select
+                              id="booking-passengers-rt"
+                              value={passengers}
+                              onChange={(e) => setPassengers(e.target.value)}
+                              className="w-full rounded-xl border border-[#FACC15]/40 bg-black/65 backdrop-blur-md pl-9 pr-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#FACC15]/50"
+                            >
+                              {Array.from({ length: 17 }, (_, i) => i + 1).map(
+                                (count) => (
+                                  <option
+                                    key={count}
+                                    value={String(count)}
+                                    className="bg-[#0B0B0B] text-white"
+                                  >
+                                    {count}{" "}
+                                    {count === 1 ? "Passenger" : "Passengers"}
+                                  </option>
+                                )
+                              )}
+                            </select>
+                          </div>
+                        </div>
+                      ) : null}
+
+                      {/* Select Car Model */}
+                      <div className="w-full sm:w-64">
                         <label
-                          htmlFor="booking-passengers-rt"
+                          htmlFor="booking-car-model"
                           className="block text-xs font-bold uppercase tracking-wider text-white/95 mb-1.5"
                         >
-                          Passengers
+                          Select Car Model
                         </label>
                         <div className="relative">
-                          <Users
+                          <Car
                             className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-[#FACC15]"
                             aria-hidden="true"
                           />
                           <select
-                            id="booking-passengers-rt"
-                            value={passengers}
-                            onChange={(e) => setPassengers(e.target.value)}
+                            id="booking-car-model"
+                            value={selectedVehicleId}
+                            onChange={(e) => setSelectedVehicleId(e.target.value)}
                             className="w-full rounded-xl border border-[#FACC15]/40 bg-black/65 backdrop-blur-md pl-9 pr-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#FACC15]/50"
                           >
-                            {Array.from({ length: 17 }, (_, i) => i + 1).map(
-                              (count) => (
-                                <option
-                                  key={count}
-                                  value={String(count)}
-                                  className="bg-[#0B0B0B] text-white"
-                                >
-                                  {count}{" "}
-                                  {count === 1 ? "Passenger" : "Passengers"}
-                                </option>
-                              )
-                            )}
+                            <option value="" className="bg-[#0B0B0B] text-white">
+                              Any Car Model
+                            </option>
+                            {FLEET_VEHICLES.map((vehicle) => (
+                              <option
+                                key={vehicle.id}
+                                value={vehicle.id}
+                                className="bg-[#0B0B0B] text-white"
+                              >
+                                {vehicle.name} ({vehicle.passengers})
+                              </option>
+                            ))}
                           </select>
                         </div>
                       </div>
-                    ) : (
-                      <p className="inline-flex items-center gap-2 text-xs text-slate-200/95">
-                        <Info
-                          className="h-4 w-4 text-[#FACC15] shrink-0"
-                          aria-hidden="true"
-                        />
-                        Enquiry only — Dasari Travels confirms vehicle
-                        availability and final fare.
-                      </p>
-                    )}
 
-                    <button
-                      type="submit"
-                      className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#FEF08A] via-[#FACC15] to-[#F59E0B] px-7 py-3 text-sm sm:text-base font-extrabold text-black shadow-[0_0_32px_rgba(250,204,21,0.6),0_0_12px_rgba(254,240,138,0.5)] hover:brightness-105 hover:-translate-y-0.5 active:translate-y-0 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                    >
-                      <Search className="h-4 w-4" aria-hidden="true" />
-                      Search Vehicles
-                    </button>
+                      {tripType !== "Round Trip" ? (
+                        <p className="inline-flex items-center gap-2 text-xs text-slate-200/95 pb-2.5">
+                          <Info
+                            className="h-4 w-4 text-[#FACC15] shrink-0"
+                            aria-hidden="true"
+                          />
+                          Enquiry only — Dasari Travels confirms vehicle
+                          availability and final fare.
+                        </p>
+                      ) : null}
+                    </div>
+
+                    {/* Contact + WhatsApp Buttons */}
+                    <div className="flex items-center justify-end gap-3">
+                      <a
+                        href={SITE_CONFIG.contact.phoneHref || "tel:+916305728398"}
+                        className="inline-flex flex-1 sm:flex-initial items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#FEF08A] via-[#FACC15] to-[#F59E0B] px-7 py-3 text-sm sm:text-base font-extrabold text-black shadow-[0_0_32px_rgba(250,204,21,0.6),0_0_12px_rgba(254,240,138,0.5)] hover:brightness-105 hover:-translate-y-0.5 active:translate-y-0 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                      >
+                        <Phone className="h-4 w-4" aria-hidden="true" />
+                        Contact
+                      </a>
+
+                      <a
+                        href={routeWhatsappUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={handleWhatsAppLinkClick}
+                        title="Send ride details on WhatsApp"
+                        aria-label="Send ride details to owner on WhatsApp"
+                        className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#25D366]/75 bg-[#0D0E11]/95 text-[#25D366] shadow-[0_0_24px_rgba(37,211,102,0.38),0_4px_16px_rgba(0,0,0,0.6)] hover:bg-[#25D366] hover:text-black hover:-translate-y-0.5 active:translate-y-0 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="currentColor"
+                          className="h-6 w-6"
+                          aria-hidden="true"
+                        >
+                          <path d="M12 2a10 10 0 0 0-8.54 15.2L2 22l4.94-1.39A10 10 0 1 0 12 2Zm5.28 14.12c-.22.62-1.27 1.18-1.76 1.25-.45.06-1.02.09-1.65-.11-.38-.12-.87-.28-1.5-.55-2.64-1.14-4.36-3.8-4.49-3.98-.13-.18-1.07-1.42-1.07-2.71s.68-1.92.92-2.18c.24-.26.52-.33.7-.33h.5c.16 0 .38-.06.59.45.22.53.75 1.83.82 1.96.07.13.11.29.02.46-.09.18-.13.29-.26.44-.13.15-.28.34-.4.46-.13.13-.27.27-.12.53.15.26.68 1.12 1.46 1.81 1 .89 1.84 1.17 2.11 1.3.26.13.42.11.57-.07.15-.18.66-.77.83-1.03.18-.26.35-.22.59-.13.24.09 1.53.72 1.79.85.26.13.44.2.5.31.07.11.07.64-.15 1.26Z" />
+                        </svg>
+                      </a>
+                    </div>
                   </div>
                 </form>
               )}
@@ -601,7 +746,9 @@ function BookingEnquiryForm({
                 <div className="space-y-6">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl bg-black/65 border border-[#FACC15]/35 px-4 py-3">
                     <div className="text-sm text-white">
-                      <span className="font-bold text-[#FACC15]">{tripType}</span>
+                      <span className="font-bold text-[#FACC15]">
+                        {bookingMode} • {tripType}
+                      </span>
                       : <span>{from}</span> → <span>{to}</span> •{" "}
                       <span className="text-slate-300">
                         {pickupDate} ({pickupTime}) • {passengers} Passenger(s)
